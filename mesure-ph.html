@@ -28,6 +28,26 @@ details summary{font-weight:750;color:var(--green);cursor:pointer}details h3{mar
 [hidden]{display:none!important}
 @media(max-width:720px){.layout{grid-template-columns:1fr}}
 @media print{body,:root{background:white}main{padding:0;max-width:none}header,.layout,#log,#teacher,#print-sheet{display:none!important}#handout{border:none;margin:0;padding:0}td{height:2.8em}li{break-inside:avoid}}
+.workbench{padding:10px;background:#e8f4ef;border-radius:12px}
+.rack,.tools,.vessels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.rack{background:linear-gradient(transparent 27%,#9fb9b0 27% 34%,transparent 34% 72%,#7d9d91 72% 80%,transparent 80%)}
+.workbench button{font-size:.82rem;padding:5px;line-height:1.2}
+.rack button,.tools button,.vessels button{display:grid;justify-items:center;align-content:start;gap:6px;min-width:0}
+.rack button:not([aria-pressed=true]),.vessels button{background:#ffffffa8}
+.workbench i,.beaker-drawing{display:block;position:relative;font-style:normal}
+.tube-object i{width:24px;height:53px;border:2px solid #6c9997;border-top:4px double #6c9997;border-radius:3px 3px 13px 13px;background:linear-gradient(transparent 34%,var(--fluid) 34%);box-shadow:inset 4px 0 #fff8}
+.tools i{height:27px}
+.pipette{width:8px;border-radius:7px 7px 3px 3px;background:linear-gradient(#2c7775 0 42%,#b4dce4 42%);transform:rotate(24deg);border:1px solid #548287}
+.bottle{width:28px;background:#90d3ec;border:1px solid #458290;border-radius:7px 7px 4px 4px;padding-top:7px;color:#143a46;font-size:.62rem;font-weight:800}
+.bottle:before{content:"";position:absolute;top:-3px;left:8px;right:8px;height:6px;background:#315563;border-radius:2px}
+.wash{background:#d9eef4}.wash:after{content:"";position:absolute;top:-7px;left:13px;width:13px;height:10px;border:2px solid #315563;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
+.roll{width:27px;border:4px solid #f0bf50;border-radius:50%;background:white;box-shadow:0 0 0 1px #786844}
+.paper-piece{width:12px;border:1px solid #81928a;background:#fff8df;transform:rotate(16deg)}
+.probe-icon{width:24px;border:3px solid #294842;border-bottom-width:8px;background:#cbe9ab;color:#132b19;font-weight:800}
+.probe-icon:after{content:"";position:absolute;top:100%;left:5px;width:8px;height:9px;background:#294842}
+.vessel{position:relative}.beaker-drawing{width:35px;height:42px;border:2px solid #759e9a;border-top:4px double #759e9a;border-radius:3px 3px 9px 9px;background:linear-gradient(transparent 43%,var(--fluid,transparent) 43%)}
+.vessel.immersed .beaker-drawing:after{content:"pH";position:absolute;left:9px;top:-5px;width:14px;height:35px;border-radius:3px;background:linear-gradient(#cbe9ab 0 36%,#294842 36%);color:#132b19;font:700 8px system-ui}
+.dish{border-radius:50%;min-width:88px}.dish.has-paper:before{content:"";display:inline-block;width:11px;height:20px;margin-right:5px;vertical-align:middle;border:1px solid #72807a;background:var(--patch,#fff8df)}
 </style>
 </head>
 <body><main>
@@ -36,10 +56,36 @@ details summary{font-weight:750;color:var(--green);cursor:pointer}details h3{mar
 <section class="card" aria-labelledby="sample-heading">
 <h2 id="sample-heading">Prélever et observer</h2>
 <p>Choisis une solution et une méthode. Chaque essai se fait avec un prélèvement neuf.</p>
-<div class="controls" id="samples" role="group" aria-label="Solution">
+<div class="controls" id="samples" role="group" aria-label="Solution" hidden>
 <button type="button" data-sample="lemon" aria-pressed="true">Jus de citron</button>
 <button type="button" data-sample="water" aria-pressed="false">Eau du robinet</button>
 <button type="button" data-sample="bicarb" aria-pressed="false">Bicarbonate</button>
+</div>
+<div class="workbench" aria-label="Matériel interactif">
+ <div class="rack" aria-label="Porte-tubes">
+  <button class="tube-object" data-tube="lemon" type="button" aria-pressed="true" style="--fluid:#f3d87c"><i></i>Citron</button>
+  <button class="tube-object" data-tube="water" type="button" aria-pressed="false" style="--fluid:#d2eef5"><i></i>Eau du robinet</button>
+  <button class="tube-object" data-tube="bicarb" type="button" aria-pressed="false" style="--fluid:#d5eff2"><i></i>Bicarbonate</button>
+ </div>
+ <div class="tools" aria-label="Instruments">
+  <button type="button" data-tool="pipette" aria-pressed="false"><i class="pipette"></i>Pipette compte-gouttes</button>
+  <button type="button" data-tool="bbt" aria-pressed="false"><i class="bottle">BBT</i>Indicateur</button>
+  <button type="button" data-tool="cut" aria-pressed="false"><i class="roll"></i>Couper le papier pH</button>
+  <button type="button" data-tool="strip" aria-pressed="false" disabled><i class="paper-piece"></i>Bandelette découpée</button>
+  <button type="button" data-tool="probe" aria-pressed="false"><i class="probe-icon">pH</i>pH-mètre</button>
+  <button type="button" data-tool="rinse" aria-pressed="false"><i class="bottle wash"></i>Pissette d’eau distillée</button>
+ </div>
+ <div class="vessels" aria-label="Béchers de mesure">
+  <button type="button" class="vessel" data-beaker="lemon" aria-label="Bécher de jus de citron"><span class="beaker-drawing"></span>Citron</button>
+  <button type="button" class="vessel" data-beaker="water" aria-label="Bécher d’eau du robinet"><span class="beaker-drawing"></span>Eau du robinet</button>
+  <button type="button" class="vessel" data-beaker="bicarb" aria-label="Bécher de bicarbonate"><span class="beaker-drawing"></span>Bicarbonate</button>
+ </div>
+ <div class="controls">
+  <button type="button" id="bbt-cup">Tube de test BBT</button>
+  <button type="button" id="dish" class="dish">Coupelle</button>
+  <button type="button" id="reset-dish">Vider la coupelle</button>
+ </div>
+ <p id="manipulation" role="status">Choisis une méthode, puis touche le matériel à utiliser.</p>
 </div>
 <div class="bench" id="bench" aria-label="Observation simulée"></div>
 <p class="notice">Les valeurs de la simulation servent à la démonstration. Reportez vos propres mesures sur la fiche élève.</p>
@@ -51,20 +97,20 @@ details summary{font-weight:750;color:var(--green);cursor:pointer}details h3{mar
 <button type="button" data-method="paper" aria-pressed="false">Papier pH</button>
 <button type="button" data-method="meter" aria-pressed="false">pH-mètre</button>
 </div>
-<div id="bbt-panel"><p>Ajoute le bleu de bromothymol à un prélèvement. Compare sa teinte à un témoin sans indicateur.</p>
+<div id="bbt-panel"><p>Avec la pipette, transfère un prélèvement dans le tube de test BBT. Sélectionne ensuite le flacon de BBT et touche le tube de test. Compare sa teinte à la solution d’origine.</p>
 <div class="key"><span class="swatch" style="--chip:#f5dc45">Jaune · &lt; 6,0</span><span class="swatch" style="--chip:#80c594">Zone de virage · 6,0 à 7,6</span><span class="swatch" style="--chip:#87bde9">Bleu · &gt; 7,6</span></div>
-<button type="button" class="primary" id="add-bbt">Ajouter le BBT</button></div>
-<div id="paper-panel" hidden><p>Dépose une goutte sur une bandelette neuve. Compare la zone colorée au nuancier simulé.</p>
+<button type="button" class="primary" id="add-bbt" hidden>Ajouter le BBT</button></div>
+<div id="paper-panel" hidden><p>Coupe le papier pH, sélectionne la bandelette et pose-la dans la coupelle. Prélève ensuite une goutte avec la pipette et dépose-la sur le papier. Compare la couleur au nuancier.</p>
 <div class="key" aria-label="Extrait du nuancier">
 <span class="swatch" style="--chip:#f08872">2</span><span class="swatch" style="--chip:#ffba72">3</span>
 <span class="swatch" style="--chip:#9ed18a">7</span><span class="swatch" style="--chip:#78c7ae">8</span><span class="swatch" style="--chip:#85c1dc">9</span>
 </div>
-<div class="controls"><button type="button" class="primary" id="wet-paper">Déposer la goutte</button>
+<div class="controls"><button type="button" class="primary" id="wet-paper" hidden>Déposer la goutte</button>
 <label>Lecture <select id="paper-reading" disabled><option value="">Choisir…</option><option>2 à 3</option><option>3</option><option>7</option><option>7 à 8</option><option>8</option><option>8 à 9</option><option>Difficile à lire</option></select></label></div>
 </div>
-<div id="meter-panel" hidden><p>Étalonne le pH-mètre, rince l’électrode, puis mesure. La valeur se stabilise avant d’être relevée.</p>
+<div id="meter-panel" hidden><p>Étalonne le pH-mètre. Remplis un bécher avec la pipette, rince la sonde avec la pissette, puis sélectionne le pH-mètre et touche le bécher pour l’y plonger.</p>
 <div class="controls"><button type="button" id="calibrate">Étalonner · tampons 4,00 / 7,00 / 10,00</button>
-<button type="button" id="rinse">Rincer l’électrode</button><button type="button" class="primary" id="measure">Mesurer le pH</button></div>
+<button type="button" id="rinse" hidden>Rincer l’électrode</button><button type="button" class="primary" id="measure" hidden>Mesurer le pH</button></div>
 <div class="controls"><button type="button" id="drift" aria-pressed="false">Simuler une dérive</button><button type="button" id="verify">Contrôler avec le tampon 7,00</button></div>
 </div>
 <p class="status" id="feedback" role="status">Observe la couleur initiale du jus de citron.</p>
@@ -162,6 +208,111 @@ $("measure").onclick=()=>{
 $("drift").onclick=()=>{cancelMeasure();drift=!drift;$("drift").setAttribute("aria-pressed",String(drift));if(drift){for(const row of Object.values(log))if(row.meter!=="—"&&!row.meter.includes("à vérifier"))row.meter+=" (à vérifier)";renderLog();}status(drift?"Une dérive est simulée. Contrôle l’appareil avec le tampon.":"Dérive simulée désactivée. Les lectures signalées restent à refaire.");};
 $("verify").onclick=()=>{if(!calibrated){status("Étalonne d’abord l’appareil.");return;}cancelMeasure();rinsed=false;meterText=drift?"7,34":"7,00";renderBench();status(drift?"Le tampon de pH 7,00 affiche 7,34. Réétalonne l’appareil puis refais les mesures douteuses.":"Le tampon de pH 7,00 affiche 7,00. Le contrôle est satisfaisant à ce point.");};
 $("print-sheet").onclick=()=>window.print();
+let tool=null,pipetteSample=null,cut=false,paperOnDish=false,paperSample=null;
+let bbtSample=null,bbtAdded=false;
+const filled=new Set();
+const tubes=document.querySelectorAll("[data-tube]");
+const instruments=document.querySelectorAll("[data-tool]");
+const beakers=document.querySelectorAll("[data-beaker]");
+function say(text){$("manipulation").textContent=text;}
+function showEquipment(){
+ for(const button of tubes) button.setAttribute("aria-pressed",String(button.dataset.tube===sample));
+ for(const button of instruments) button.setAttribute("aria-pressed",String(button.dataset.tool===tool));
+ document.querySelector('[data-tool="strip"]').disabled=!cut;
+ for(const button of beakers) button.style.setProperty("--fluid",filled.has(button.dataset.beaker)?samples[button.dataset.beaker].color:"transparent");
+ $("dish").classList.toggle("has-paper",paperOnDish);
+ $("dish").style.setProperty("--patch",paperSample?samples[paperSample].paper:"#fff8df");
+ $("bbt-cup").style.background=bbtSample?(bbtAdded?samples[bbtSample].bbt:samples[bbtSample].color):"";
+}
+function clearImmersion(){
+ for(const button of beakers)button.classList.remove("immersed");
+}
+function selectMethod(next){
+ document.querySelector('[data-method="'+next+'"]').click();
+ clearImmersion();
+}
+function selectSample(id){
+ if(sample!==id)document.querySelector('[data-sample="'+id+'"]').click();
+}
+for(const button of document.querySelectorAll("[data-method]"))button.addEventListener("click",()=>{
+ tool=pipetteSample=null;clearImmersion();showEquipment();
+ say(method==="bbt"?"Prends la pipette pour transférer la solution dans le tube de test."
+   :method==="paper"?"Coupe une bandelette et pose-la dans la coupelle."
+   :"Remplis un bécher avec la pipette, puis étalonne et rince le pH-mètre.");
+});
+for(const button of tubes)button.onclick=()=>{
+ selectSample(button.dataset.tube);
+ clearImmersion();
+ if(tool==="pipette"){
+  pipetteSample=sample;
+  say("Pipette chargée. Touche le récipient prévu pour cette méthode.");
+ }else say("Solution sélectionnée. Prends la pipette pour en prélever.");
+ showEquipment();
+};
+for(const button of instruments)button.onclick=()=>{
+ const next=button.dataset.tool;
+ if(next==="bbt"&&method!=="bbt")selectMethod("bbt");
+ if((next==="cut"||next==="strip")&&method!=="paper")selectMethod("paper");
+ if((next==="probe"||next==="rinse")&&method!=="meter")selectMethod("meter");
+ tool=next;
+ if(next==="cut"){
+  cut=true;tool="strip";
+  say("Bandelette découpée et sélectionnée. Touche la coupelle pour l’y poser.");
+ }else if(next==="strip")say("Touche la coupelle pour y poser la bandelette.");
+ else if(next==="pipette"){
+  pipetteSample=sample;
+  say("Pipette chargée avec le contenu du tube sélectionné. Touche un autre tube pour changer de solution, ou dépose le prélèvement.");
+ }else if(next==="bbt")say("Touche le tube de test contenant le prélèvement.");
+ else if(next==="probe")say("Touche un bécher rempli pour y plonger la sonde.");
+ else{
+  clearImmersion();$("rinse").click();
+  say("Sonde rincée. Sélectionne le pH-mètre avant de le replonger.");
+ }
+ showEquipment();
+};
+function consumePipette(){
+ pipetteSample=null;tool=null;showEquipment();
+}
+$("bbt-cup").onclick=()=>{
+ if(tool==="pipette"&&pipetteSample&&method==="bbt"){
+  bbtSample=pipetteSample;bbtAdded=false;consumePipette();
+  say("Le tube de test contient le prélèvement. Sélectionne le flacon de BBT.");
+ }else if(tool==="bbt"&&bbtSample){
+  selectSample(bbtSample);$("add-bbt").click();bbtAdded=true;tool=null;showEquipment();
+  say("Compare la teinte du tube de test à celle de la solution d’origine.");
+ }else say("Transfère d’abord un prélèvement avec la pipette dans le tube de test BBT.");
+};
+$("dish").onclick=()=>{
+ if(method!=="paper"){say("Choisis d’abord la méthode du papier pH.");return;}
+ if(tool==="strip"&&cut){
+  cut=false;paperOnDish=true;paperSample=null;tool=null;showEquipment();
+  say("Papier posé. Prélève une goutte avec la pipette.");
+ }else if(tool==="pipette"&&pipetteSample&&paperOnDish&&!paperSample){
+  paperSample=pipetteSample;selectSample(paperSample);$("wet-paper").click();consumePipette();
+  say("Observe le changement de couleur et estime le pH avec le nuancier.");
+ }else say(paperSample?"Retire la bandelette utilisée et dépose une bandelette neuve.":"Pose d’abord une bandelette neuve, puis ajoute une goutte.");
+};
+$("reset-dish").onclick=()=>{
+ paperOnDish=false;paperSample=null;tool=null;
+ if(method==="paper")changeSelection();
+ showEquipment();say("Coupelle vide. Coupe une bandelette neuve.");
+};
+for(const button of beakers)button.onclick=()=>{
+ const id=button.dataset.beaker;
+ if(method!=="meter"){say("Ces trois béchers sont réservés au pH-mètre.");return;}
+ if(tool==="pipette"&&pipetteSample===id){
+  filled.add(id);consumePipette();say("Bécher rempli. Étalonne et rince la sonde, puis sélectionne le pH-mètre.");
+ }else if(tool==="pipette")say("Le prélèvement doit correspondre à l’étiquette du bécher.");
+ else if(tool==="probe"&&filled.has(id)){
+  if(timer!==null){say("Attends que la lecture se stabilise avant de déplacer la sonde.");return;}
+  if(!calibrated||!rinsed){say(!calibrated?"Étalonne le pH-mètre avant de plonger la sonde.":"Rince la sonde avant de plonger le pH-mètre.");return;}
+  selectSample(id);clearImmersion();button.classList.add("immersed");
+  $("measure").click();showEquipment();say("Sonde plongée. Attends que l’affichage se stabilise.");
+ }else say("Remplis le bécher avec la pipette ou sélectionne le pH-mètre pour mesurer.");
+};
+$("calibrate").addEventListener("click",clearImmersion);
+$("verify").addEventListener("click",clearImmersion);
+showEquipment();
 changeSelection();renderLog();
 </script>
 </body></html>
