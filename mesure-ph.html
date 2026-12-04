@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesurer le pH · 2ASSP1</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px system-ui,sans-serif;color:#173431;background:#edf5f2;--green:#006454;--line:#c7ddd5}
+body{margin:0}main{max-width:1070px;margin:auto;padding:28px 16px 48px}
+header{margin-bottom:20px}header p{margin:7px 0}.meta{font-weight:750;color:var(--green)}
+h1{font-size:clamp(2rem,6vw,4rem);letter-spacing:-.05em;line-height:1;margin:10px 0}
+h2{font-size:1.28rem;margin:0 0 10px}p,li{line-height:1.55}li+li{margin-top:5px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}.layout>.card{margin:0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button,select{font:inherit;min-height:44px;border-radius:8px;border:1px solid #93b7ab;background:white;color:#173431;padding:8px 11px}
+button{cursor:pointer;font-weight:650}button[aria-pressed=true],button.primary{background:var(--green);border-color:var(--green);color:white}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #a34a15;outline-offset:3px}
+.bench{display:grid;place-items:center;min-height:195px;background:linear-gradient(#e7f2ef 82%,#c4d9d3 82%);border-radius:12px;margin:12px 0}
+.glass{position:relative;width:110px;height:120px;border:2px solid #739a98;border-top:4px double #739a98;border-radius:3px 3px 18px 18px;background:linear-gradient(100deg,#fff9,#fff1 60%,#fff8);overflow:hidden}
+.liquid{position:absolute;inset:40% 4px 4px;border-radius:2px 2px 12px 12px;background:var(--liquid,#e2f1f3);border-top:2px solid #3b625938}
+.strip{width:24px;height:110px;border:1px solid #688076;background:linear-gradient(#fff 0 68%,var(--patch) 68%);transform:rotate(15deg);border-radius:3px}
+.display{font:750 clamp(2rem,6vw,3.8rem) ui-monospace,monospace;color:#1b3d31;background:#d6edca;border:7px solid #355953;border-radius:12px;padding:12px}
+.key{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.swatch{display:inline-block;padding:6px 8px;border:1px solid #627d73;border-radius:6px;background:var(--chip);color:#152521;font-weight:700}
+.status{min-height:2.6em}.notice{padding:9px 12px;background:#edf6f1;border-left:3px solid var(--green)}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{border:1px solid var(--line);padding:9px;text-align:left}thead{background:#e8f4ef}
+details summary{font-weight:750;color:var(--green);cursor:pointer}details h3{margin-bottom:4px}.handout-title{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+[hidden]{display:none!important}
+@media(max-width:720px){.layout{grid-template-columns:1fr}}
+@media print{body,:root{background:white}main{padding:0;max-width:none}header,.layout,#log,#teacher,#print-sheet{display:none!important}#handout{border:none;margin:0;padding:0}td{height:2.8em}li{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<header><p class="meta">Physique-chimie · 2ASSP1 · Séquence 2</p><h1>Mesurer le pH</h1><p>Quelle méthode choisir pour mesurer le pH d’une solution ?</p></header>
+<div class="layout">
+<section class="card" aria-labelledby="sample-heading">
+<h2 id="sample-heading">Prélever et observer</h2>
+<p>Choisis une solution et une méthode. Chaque essai se fait avec un prélèvement neuf.</p>
+<div class="controls" id="samples" role="group" aria-label="Solution">
+<button type="button" data-sample="lemon" aria-pressed="true">Jus de citron</button>
+<button type="button" data-sample="water" aria-pressed="false">Eau du robinet</button>
+<button type="button" data-sample="bicarb" aria-pressed="false">Bicarbonate</button>
+</div>
+<div class="bench" id="bench" aria-label="Observation simulée"></div>
+<p class="notice">Les valeurs de la simulation servent à la démonstration. Reportez vos propres mesures sur la fiche élève.</p>
+</section>
+<section class="card" aria-labelledby="method-heading">
+<h2 id="method-heading">Comparer les méthodes</h2>
+<div class="controls" id="methods" role="group" aria-label="Méthode">
+<button type="button" data-method="bbt" aria-pressed="true">BBT</button>
+<button type="button" data-method="paper" aria-pressed="false">Papier pH</button>
+<button type="button" data-method="meter" aria-pressed="false">pH-mètre</button>
+</div>
+<div id="bbt-panel"><p>Ajoute le bleu de bromothymol à un prélèvement. Compare sa teinte à un témoin sans indicateur.</p>
+<div class="key"><span class="swatch" style="--chip:#f5dc45">Jaune · &lt; 6,0</span><span class="swatch" style="--chip:#80c594">Zone de virage · 6,0 à 7,6</span><span class="swatch" style="--chip:#87bde9">Bleu · &gt; 7,6</span></div>
+<button type="button" class="primary" id="add-bbt">Ajouter le BBT</button></div>
+<div id="paper-panel" hidden><p>Dépose une goutte sur une bandelette neuve. Compare la zone colorée au nuancier simulé.</p>
+<div class="key" aria-label="Extrait du nuancier">
+<span class="swatch" style="--chip:#f08872">2</span><span class="swatch" style="--chip:#ffba72">3</span>
+<span class="swatch" style="--chip:#9ed18a">7</span><span class="swatch" style="--chip:#78c7ae">8</span><span class="swatch" style="--chip:#85c1dc">9</span>
+</div>
+<div class="controls"><button type="button" class="primary" id="wet-paper">Déposer la goutte</button>
+<label>Lecture <select id="paper-reading" disabled><option value="">Choisir…</option><option>2 à 3</option><option>3</option><option>7</option><option>7 à 8</option><option>8</option><option>8 à 9</option><option>Difficile à lire</option></select></label></div>
+</div>
+<div id="meter-panel" hidden><p>Étalonne le pH-mètre, rince l’électrode, puis mesure. La valeur se stabilise avant d’être relevée.</p>
+<div class="controls"><button type="button" id="calibrate">Étalonner · tampons 4,00 / 7,00 / 10,00</button>
+<button type="button" id="rinse">Rincer l’électrode</button><button type="button" class="primary" id="measure">Mesurer le pH</button></div>
+<div class="controls"><button type="button" id="drift" aria-pressed="false">Simuler une dérive</button><button type="button" id="verify">Contrôler avec le tampon 7,00</button></div>
+</div>
+<p class="status" id="feedback" role="status">Observe la couleur initiale du jus de citron.</p>
+</section>
+</div>
+<section class="card" id="log"><h2>Résultats de la démonstration</h2>
+<div class="table-wrap"><table><thead><tr><th>Solution</th><th>BBT</th><th>Papier pH</th><th>pH-mètre</th></tr></thead><tbody id="results"></tbody></table></div>
+</section>
+<section class="card" id="handout">
+<div class="handout-title"><h2>Fiche élève · Mesures au laboratoire</h2><button type="button" id="print-sheet">Imprimer la fiche</button></div>
+<p>Classe 2ASSP1 · Noms : _____________________________ · Date : ______________</p>
+<ol>
+<li>Étiquette trois échantillons : jus de citron, eau du robinet et solution de bicarbonate. Prévois des prélèvements séparés pour les trois méthodes et garde un témoin de jus de citron sans BBT.</li>
+<li>Ajoute le BBT au prélèvement prévu. Note la couleur et indique ce qu’elle permet de dire sur le pH. Compare le jus de citron au témoin si sa couleur gêne l’observation.</li>
+<li>Dépose une goutte sur un morceau neuf de papier pH. Respecte le délai de lecture de la notice et note une valeur approchée ou un intervalle.</li>
+<li>Vérifie l’étalonnage selon la notice de l’appareil. Rince l’électrode à l’eau déminéralisée entre les solutions, élimine l’excès d’eau sans frotter, puis attends une lecture stable.</li>
+</ol>
+<div class="table-wrap"><table><thead><tr><th>Solution</th><th>BBT · couleur et interprétation</th><th>Papier pH · estimation</th><th>pH-mètre · valeur</th></tr></thead>
+<tbody><tr><th>Jus de citron</th><td></td><td></td><td></td></tr><tr><th>Eau du robinet</th><td></td><td></td><td></td></tr><tr><th>Solution de bicarbonate</th><td></td><td></td><td></td></tr></tbody></table></div>
+<h3>Comparer et conclure</h3>
+<ol>
+<li>Les trois méthodes classent-elles tes solutions de la même façon ? Repère un écart ou une lecture incertaine et propose une explication.</li>
+<li>Pour l’eau du robinet, quelle différence fais-tu entre une teinte verte et une valeur numérique proche de 7 ?</li>
+<li>Quelle méthode choisirais-tu pour un contrôle rapide sur le terrain ? Pour mesurer un jus coloré ? Justifie chaque choix par un avantage et une limite, en tenant compte du temps et du coût.</li>
+</ol>
+<p>________________________________________________________________________________</p><p>________________________________________________________________________________</p>
+</section>
+<details class="card" id="teacher"><summary>Déroulé et repères pour l’enseignant</summary>
+<h3>1 h 25 avec les 2ASSP1</h3>
+<ol>
+<li><strong>5 min · Lancer.</strong> Demander ce qu’on peut réellement lire avec chaque outil.</li>
+<li><strong>15 min · Projeter.</strong> Comparer les trois méthodes sur l’eau du robinet. Montrer le témoin de citron et le contrôle du pH-mètre qui dérive.</li>
+<li><strong>40 min · Mesurer en binômes.</strong> Chaque binôme mesure les trois solutions. Prévoir une rotation si les pH-mètres sont partagés. Préparer les solutions et les tampons selon le matériel disponible.</li>
+<li><strong>15 min · Comparer.</strong> Mettre les résultats de plusieurs groupes en commun. Discuter teintes, délai de stabilisation, coût du consommable et coût d’achat ou d’entretien de l’appareil.</li>
+<li><strong>10 min · Conclure et ranger.</strong> Faire justifier un choix de méthode par écrit, puis ranger les postes et stocker l’électrode selon la notice.</li>
+</ol>
+<h3>Résultats illustratifs de la simulation</h3>
+<p>Citron : pH 2,60, BBT jaune potentiellement masqué, papier autour de 3. Eau du robinet : pH 7,20, BBT bleu-vert, papier autour de 7. Bicarbonate : pH 8,30, BBT bleu, papier autour de 8. L’eau du robinet, le citron et la solution préparée peuvent donner d’autres mesures. L’étalonnage simulé à 4,00 / 7,00 / 10,00 ne couvre pas le pH du citron. Pour affiner la mesure réelle du citron, suivre la notice et utiliser, si l’appareil le permet, un tampon adapté à la zone acide.</p>
+<p>Le BBT change de teinte vers pH 6,0 à 7,6. Une même couleur hors de cette zone correspond à un ensemble de pH. Le papier fournit une estimation, sensible à l’éclairage et à la teinte de l’échantillon. Le centième affiché par le pH-mètre est un pas d’affichage. La justesse dépend aussi de l’étalonnage, de l’électrode et des conditions de mesure.</p>
+<p><strong>Difficultés à anticiper.</strong> Empêcher la contamination en réservant un prélèvement à chaque méthode. Accepter un intervalle si le nuancier hésite. Éviter de déduire « pH 7 exactement » d’une teinte verte. Si le tampon 7,00 affiche 7,34, vérifier l’électrode, réétalonner puis reprendre les mesures douteuses.</p>
+</details>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const samples={
+ lemon:{name:"Jus de citron",ph:2.60,color:"#f3d87c",bbt:"#e8c740",observation:"Jaune, proche de la couleur du témoin. Si la teinte initiale masque le jaune, la lecture est incertaine.",paper:"#f7a576"},
+ water:{name:"Eau du robinet",ph:7.20,color:"#e1f1f4",bbt:"#65baa2",observation:"Bleu-vert : le pH se situe dans la zone de virage.",paper:"#99cf91"},
+ bicarb:{name:"Solution de bicarbonate",ph:8.30,color:"#e5f1f4",bbt:"#528bd5",observation:"Bleu : le pH dépasse environ 7,6.",paper:"#7fc8b8"}
+};
+const log=Object.fromEntries(Object.keys(samples).map(key=>[key,{bbt:"—",paper:"—",meter:"—"}]));
+let sample="lemon",method="bbt",shown=false,meterText="—",calibrated=false,rinsed=false,drift=false,timer=null;
+const format=v=>v.toFixed(2).replace(".",",");
+function status(text){$("feedback").textContent=text;}
+function cancelMeasure(){
+ if(timer!==null){clearTimeout(timer);timer=null;rinsed=false;}
+ $("measure").disabled=false;
+}
+function renderBench(){
+ const bench=$("bench"), item=document.createElement("div"), data=samples[sample];
+ if(method==="meter"){item.className="display";item.textContent=meterText;}
+ else if(method==="paper"&&shown){item.className="strip";item.style.setProperty("--patch",data.paper);item.setAttribute("role","img");item.setAttribute("aria-label","Zone réactive colorée de la bandelette");}
+ else{item.className="glass";item.setAttribute("role","img");item.setAttribute("aria-label",method==="bbt"&&shown?data.observation:"Prélèvement de "+data.name.toLowerCase());const liquid=document.createElement("div");liquid.className="liquid";liquid.style.setProperty("--liquid",method==="bbt"&&shown?data.bbt:data.color);item.append(liquid);}
+ bench.replaceChildren(item);
+}
+function renderLog(){
+ $("results").replaceChildren(...Object.entries(samples).map(([id,data])=>{
+  const row=document.createElement("tr"), name=document.createElement("th");
+  name.scope="row";name.textContent=data.name;row.append(name);
+  for(const key of ["bbt","paper","meter"]) row.insertCell().textContent=log[id][key];
+  return row;
+ }));
+}
+function changeSelection(){
+ cancelMeasure();shown=false;meterText="—";$("paper-reading").disabled=true;$("paper-reading").value="";
+ for(const button of document.querySelectorAll("[data-sample]"))button.setAttribute("aria-pressed",button.dataset.sample===sample);
+ for(const button of document.querySelectorAll("[data-method]"))button.setAttribute("aria-pressed",button.dataset.method===method);
+ for(const key of ["bbt","paper","meter"])$(key+"-panel").hidden=key!==method;
+ status(method==="bbt"?"Observe la couleur du prélèvement avant d’ajouter le BBT.":method==="paper"?"Dépose une goutte, puis estime le pH.":calibrated?"Vérifie que l’électrode est rincée avant la mesure.":"Commence par l’étalonnage.");
+ renderBench();
+}
+for(const button of document.querySelectorAll("[data-sample]"))button.onclick=()=>{sample=button.dataset.sample;changeSelection();};
+for(const button of document.querySelectorAll("[data-method]"))button.onclick=()=>{method=button.dataset.method;changeSelection();};
+$("add-bbt").onclick=()=>{shown=true;const result=samples[sample].observation;log[sample].bbt=result;status(result);renderBench();renderLog();};
+$("wet-paper").onclick=()=>{shown=true;$("paper-reading").disabled=false;status("Compare la bandelette au nuancier. Une lecture entre deux graduations est possible.");renderBench();};
+$("paper-reading").onchange=event=>{log[sample].paper=event.target.value||"—";status(event.target.value?"Estimation enregistrée. Compare-la à la valeur du pH-mètre.":"Choisis une estimation.");renderLog();};
+$("calibrate").onclick=()=>{cancelMeasure();calibrated=true;rinsed=false;drift=false;$("drift").setAttribute("aria-pressed","false");meterText="—";renderBench();status("Étalonnage simulé terminé. Rince maintenant l’électrode.");};
+$("rinse").onclick=()=>{cancelMeasure();rinsed=true;status("Électrode rincée. Tu peux lancer une mesure.");};
+$("measure").onclick=()=>{
+ if(!calibrated){status("Étalonne d’abord l’appareil.");return;}
+ if(!rinsed){status("Rince d’abord l’électrode.");return;}
+ rinsed=false;$("measure").disabled=true;meterText="…";renderBench();status("Attends la stabilisation de la mesure.");
+ timer=setTimeout(()=>{timer=null;$("measure").disabled=false;meterText=format(samples[sample].ph+(drift?.34:0));log[sample].meter=meterText+(drift?" (à vérifier)":"");renderBench();renderLog();status("Lecture stabilisée : "+meterText+".");},700);
+};
+$("drift").onclick=()=>{cancelMeasure();drift=!drift;$("drift").setAttribute("aria-pressed",String(drift));if(drift){for(const row of Object.values(log))if(row.meter!=="—"&&!row.meter.includes("à vérifier"))row.meter+=" (à vérifier)";renderLog();}status(drift?"Une dérive est simulée. Contrôle l’appareil avec le tampon.":"Dérive simulée désactivée. Les lectures signalées restent à refaire.");};
+$("verify").onclick=()=>{if(!calibrated){status("Étalonne d’abord l’appareil.");return;}cancelMeasure();rinsed=false;meterText=drift?"7,34":"7,00";renderBench();status(drift?"Le tampon de pH 7,00 affiche 7,34. Réétalonne l’appareil puis refais les mesures douteuses.":"Le tampon de pH 7,00 affiche 7,00. Le contrôle est satisfaisant à ce point.");};
+$("print-sheet").onclick=()=>window.print();
+changeSelection();renderLog();
+</script>
+</body></html>
