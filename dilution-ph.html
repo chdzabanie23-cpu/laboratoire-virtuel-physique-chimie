@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diluer une solution · pH · 2ASSP1</title>
+<style>
+
+*{box-sizing:border-box}
+:root{--bg:#f3f6f5;--card:#fff;--ink:#10241f;--muted:#5d716b;--line:#e2e9e6;--accent:#0f766e;--accent2:#14b8a6;--soft:#e8f5f2;--warn:#b45309;--warnsoft:#fff6e9;
+ --shadow:0 1px 2px rgba(16,36,31,.05),0 12px 32px -14px rgba(16,36,31,.22);font:16px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+body{margin:0}main{max-width:1120px;margin:auto;padding:28px 16px 56px}
+header .meta{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0}
+h1{font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.035em;line-height:1.05;margin:6px 0 6px}
+header p{margin:0;color:var(--muted)}
+h2{font-size:1.2rem;letter-spacing:-.01em;margin:0}h3{font-size:.95rem;margin:16px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow);margin:14px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid2>.card{margin:0}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+button,select{font:inherit;font-size:.92rem;min-height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 14px;transition:background .15s,border-color .15s,box-shadow .15s}
+button{cursor:pointer;font-weight:600}button:hover:not(:disabled){border-color:#b9cdc7;background:#fafcfb}
+button:disabled{opacity:.45;cursor:not-allowed}
+button[aria-pressed=true],button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover:not(:disabled){background:#0b5f59}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+[hidden]{display:none!important}
+
+/* Étapes */
+.stepper{display:flex;gap:0;margin:22px 0 6px;overflow-x:auto;padding:4px 2px}
+.stepper button{flex:1;min-width:104px;display:flex;flex-direction:column;align-items:center;gap:6px;border:none;background:none;padding:4px;position:relative;font-size:.82rem;color:var(--muted);font-weight:600}
+.stepper button:before{content:"";position:absolute;top:19px;left:-50%;width:100%;height:2px;background:var(--line);z-index:0}
+.stepper button:first-child:before{display:none}
+.stepper button.done:before,.stepper button.done+button:before{background:var(--accent2)}
+.stepper .num{position:relative;z-index:1;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--line);font-weight:700;color:var(--muted);transition:all .25s}
+.stepper .done .num{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.stepper button[aria-current=step]{color:var(--ink)}
+.stepper button[aria-current=step] .num{border-color:var(--accent);background:var(--accent);color:#fff;box-shadow:0 0 0 5px var(--soft)}
+.stepper button:hover:not(:disabled){background:none}
+
+/* Scènes */
+.scene-card{padding:16px 16px 14px}
+.scene-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:2px 4px 10px}
+.doc{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--soft);padding:3px 9px;border-radius:99px;margin-bottom:6px}
+.scene-head p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.ghost-btn{background:transparent;color:var(--muted)}
+svg.scene{display:block;width:100%;height:auto;border-radius:16px;user-select:none;-webkit-user-select:none}
+.scene [data-obj]{cursor:grab;touch-action:none}.scene.dragging,.scene.dragging *{cursor:grabbing!important}
+.scene [data-obj]:focus{outline:none}.scene [data-obj]:focus-visible{filter:drop-shadow(0 0 6px #f59e0b)}
+.scene .lifted{filter:drop-shadow(0 14px 12px rgba(16,36,31,.22))}
+.tgt{fill:transparent;stroke:transparent;stroke-width:2;transition:fill .2s,stroke .2s;pointer-events:none}
+.tgt.on{fill:rgba(20,184,166,.05);stroke:rgba(20,184,166,.55);stroke-dasharray:7 7}
+.tgt.hover{fill:rgba(20,184,166,.14);stroke:#14b8a6;stroke-dasharray:none}
+.tgt:focus{outline:none}.tgt:focus-visible{stroke:#f59e0b;stroke-width:3}
+.hint{fill:none;stroke:#14b8a6;stroke-width:2.5;transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{opacity:.85;transform:scale(.65)}100%{opacity:0;transform:scale(1.25)}}
+.lbl{font:600 12.5px "Inter",system-ui,sans-serif;fill:#5d716b;text-anchor:middle}
+.callout text{font:600 12px "Inter",system-ui,sans-serif;fill:#0f4f49}
+
+.msg{display:flex;gap:10px;align-items:flex-start;min-height:2.8em;margin:12px 4px 0;padding:10px 14px;background:var(--soft);border-radius:14px;color:#0f3f3a;font-size:.93rem}
+.msg:before{content:"→";font-weight:800;color:var(--accent)}
+.msg.warn{background:var(--warnsoft);color:#6b3a07}.msg.warn:before{content:"!";color:var(--warn)}
+.proto{list-style:none;padding:0;margin:0;counter-reset:p}
+.proto li{counter-increment:p;position:relative;padding:8px 0 8px 40px;border-bottom:1px solid var(--line);font-size:.93rem}
+.proto li:last-child{border-bottom:none}
+.proto li:before{content:counter(p);position:absolute;left:0;top:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--accent);font-weight:700;font-size:.8rem;transition:all .3s}
+.proto li.ok:before{content:"✓";background:var(--accent2);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:#f6f8f7;border:1px solid var(--line);font-size:.82rem;font-weight:600}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block}
+.nuancier{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin:10px 0}
+.nuancier button{min-height:40px;padding:0;border-radius:8px;color:#10241f;font-weight:700;font-size:.8rem;border:2px solid transparent}
+.nuancier button[aria-pressed=true]{border-color:var(--ink);transform:translateY(-3px);box-shadow:0 6px 12px -6px rgba(0,0,0,.35);color:#10241f}
+.compare{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+.bigstrip{width:130px;height:22px;border-radius:4px;border:1px solid #c2b98f;background:linear-gradient(90deg,#fff6d8 0 42%,var(--c) 42%)}
+.lcd-mirror{margin-left:auto;display:flex;align-items:baseline;gap:8px;font:700 1.7rem ui-monospace,"SF Mono",monospace;background:#cdeaa8;color:#183b20;border-radius:12px;padding:4px 14px;border:3px solid #24313a;transition:background .3s}
+.lcd-mirror.off{background:#7f8c87;color:#66726d}.lcd-mirror small{font:600 .75rem system-ui}
+
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:9px 10px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}
+tbody tr:last-child>*{border-bottom:none}thead th{background:#f6f9f8;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td select{min-height:34px;padding:4px 8px;border-radius:10px}
+.mark{font-weight:600;font-size:.82rem}.mark.ok{color:#0f766e}.mark.ko{color:#b45309}
+
+.secu{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start}
+@media(max-width:640px){.secu{grid-template-columns:1fr}}
+.quiz{list-style:none;padding:0;margin:0}.quiz li{padding:10px 0;border-bottom:1px solid var(--line)}.quiz li:last-child{border:none}
+.quiz .controls{margin:6px 0 0}
+
+#fiche h2{margin-bottom:8px}
+@media print{
+ body,:root{background:#fff}main{padding:0;max-width:none}
+ main>*:not(#fiche){display:none!important}
+ #fiche{display:block!important;border:none;margin:0;padding:0;box-shadow:none}#fiche .noprint{display:none}
+ .table-wrap{border:none}th,td{border:1px solid #999}td{height:2.4em}
+}
+
+.ctrl-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:12px 4px 0}
+.ctrl{display:flex;flex-direction:column;gap:3px;font-size:.78rem;font-weight:600;color:var(--muted);min-width:150px}
+.ctrl input[type=range]{width:100%;accent-color:var(--accent)}
+.readout{display:inline-flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:12px;background:#f6f9f8;border:1px solid var(--line);font-weight:700}
+.readout small{font-weight:600;color:var(--muted);font-size:.75rem}
+#graph{width:100%;height:auto;display:block}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:5px}
+.questions{padding-left:1.2em;font-size:.93rem}.questions li{margin:8px 0}
+td.del button{min-height:28px;padding:2px 8px;font-size:.8rem}
+</style>
+</head>
+<body><main>
+<header>
+ <p class="meta">Physique-chimie · 2ASSP1 · Séquence 3</p>
+ <h1>Diluer une solution : que devient le pH ?</h1>
+ <p>Verse une solution dans le grand bécher, ajoute de l’eau distillée et suis le pH avec le stylo pH.</p>
+</header>
+
+<section class="card scene-card">
+ <div class="scene-head"><div><span class="doc">Simulation</span><h2>La dilution</h2><p>Fais glisser un petit bécher vers le grand bécher pour verser 50 mL. Plonge le stylo pH dans la solution.</p></div>
+  <button type="button" class="ghost-btn" data-action="reset">↺ Tout recommencer</button></div>
+ <svg id="sc" aria-label="Paillasse : trois béchers de solutions, grand bécher, robinet d’eau distillée, vidange, stylo pH et échelle de pH"></svg>
+ <div class="ctrl-bar">
+  <button type="button" data-action="eau50">+ 50 mL d’eau</button>
+  <label class="ctrl">Robinet d’eau distillée<input type="range" id="flow" min="0" max="100" value="0" aria-label="Débit du robinet d’eau distillée"></label>
+  <label class="ctrl">Vidange<input type="range" id="drain" min="0" max="100" value="0" aria-label="Débit de la vidange"></label>
+  <button type="button" data-action="vider">Vider le bécher</button>
+  <span class="readout"><small>Volume</small><span id="vol">0 mL</span></span>
+ </div>
+ <div class="ctrl-bar">
+  <button type="button" data-action="power" id="btn-power">Allumer le stylo</button>
+  <button type="button" class="primary" data-action="noter">Noter la mesure</button>
+  <div class="lcd-mirror off" id="lcd-mirror" aria-live="off"><small>pH</small><span id="big-val">--.-</span><small id="big-stab"></small></div>
+ </div>
+ <p class="msg" id="msg" role="status">Commence par verser 50 mL d’une solution dans le grand bécher.</p>
+</section>
+
+<div class="grid2">
+ <div class="card"><h3 style="margin-top:0">Protocole conseillé</h3>
+  <ol class="proto">
+   <li><strong>Verser</strong> 50 mL de jus de citron dans le grand bécher. <strong>Mesurer</strong> le pH.</li>
+   <li><strong>Ajouter</strong> 50 mL d’eau distillée, <strong>attendre</strong> un affichage stable et <strong>noter</strong> le pH. Recommencer plusieurs fois.</li>
+   <li><strong>Vider</strong> le bécher et <strong>recommencer</strong> avec l’eau du robinet, puis la solution de bicarbonate.</li>
+  </ol>
+  <p style="font-size:.85rem;color:var(--muted)">Facteur de dilution F = volume total ÷ volume de solution versée. Avec 50 mL de solution et 450 mL d’eau, F = 10 : la solution est diluée 10 fois.</p>
+ </div>
+ <div class="card"><h3 style="margin-top:0">pH en fonction du facteur de dilution</h3>
+  <svg id="graph" viewBox="0 0 460 280" role="img" aria-label="Graphique du pH en fonction du facteur de dilution"></svg>
+  <div class="legend"><span><i style="--c:#d9a400"></i>Jus de citron</span><span><i style="--c:#4b9fc0"></i>Eau du robinet</span><span><i style="--c:#3f63c9"></i>Bicarbonate</span><span><i style="--c:#8a8a8a"></i>Mélange</span></div>
+ </div>
+</div>
+
+<section class="card">
+ <div class="controls" style="justify-content:space-between;margin-top:0"><h3 style="margin:0">Mes mesures</h3><button type="button" class="ghost-btn" data-action="clear">Effacer le tableau</button></div>
+ <div class="table-wrap"><table><thead><tr><th>Solution</th><th>V solution</th><th>V eau ajoutée</th><th>V total</th><th>Facteur F</th><th>pH</th><th></th></tr></thead><tbody id="mesures"><tr><td colspan="7" style="color:var(--muted)">Aucune mesure pour l’instant.</td></tr></tbody></table></div>
+</section>
+
+<section class="card">
+ <span class="doc">Questions</span><h2>Exploiter les mesures</h2>
+ <ol class="questions">
+  <li>Comment évolue le pH du jus de citron quand on ajoute de l’eau ?</li>
+  <li>Comment évolue le pH de la solution de bicarbonate quand on ajoute de l’eau ?</li>
+  <li>Pourquoi le pH de l’eau du robinet ne change-t-il presque pas ?</li>
+  <li>En diluant beaucoup le jus de citron, peut-on obtenir une solution basique ? Justifie avec ton graphique.</li>
+  <li>Complète : « Quand on dilue une solution acide ou basique, son pH se rapproche de …… ».</li>
+ </ol>
+</section>
+
+<details class="card"><summary><strong>Repères pour l’enseignant</strong></summary>
+ <h3>Conclusion attendue</h3>
+ <p style="font-size:.93rem">La dilution rapproche le pH de 7 : le pH d’une solution acide augmente, celui d’une solution basique diminue, sans jamais dépasser 7. L’eau du robinet, proche de la neutralité, varie très peu.</p>
+ <h3>Modèle utilisé</h3>
+ <p style="font-size:.93rem">Comme la simulation PhET « Échelle de pH », le calcul mélange les concentrations en ions H₃O⁺ et HO⁻ des volumes versés (modèle acide fort / base forte). Le jus de citron diluée 10 fois passe ainsi de pH 2,6 à pH 3,6. En réalité, l’acide citrique est un acide faible : le pH du jus réel augmente moins vite (environ un demi-point pour une dilution par 10). L’eau distillée est supposée à pH 7 ; au laboratoire, elle est souvent un peu acide (pH 5,5 à 6) à cause du dioxyde de carbone de l’air.</p>
+ <p style="font-size:.93rem">Les valeurs de départ (citron 2,6 ; eau du robinet 7,2 ; bicarbonate 8,3) sont celles de la séquence « Mesurer le pH ». Si l’on mélange deux solutions, la simulation calcule le pH du mélange (neutralisation).</p>
+</details>
+</main>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const IDS=["citron","eau","bicarb"];
+const SOL={
+ citron:{nom:"Jus de citron",court:"Citron",etq:"Citron",le:"le jus de citron",du:"du jus de citron",de:"de jus de citron",ph:2.6,teinte:"#f3d87c",trait:"#d9a400"},
+ eau:{nom:"Eau du robinet",court:"Eau du robinet",etq:"Eau",le:"l’eau du robinet",du:"de l’eau du robinet",de:"d’eau du robinet",ph:7.2,teinte:"#cfe6f0",trait:"#4b9fc0"},
+ bicarb:{nom:"Solution de bicarbonate",court:"Bicarbonate",etq:"Bicarb.",le:"la solution de bicarbonate",du:"de la solution de bicarbonate",de:"de solution de bicarbonate",ph:8.3,teinte:"#d9e8f2",trait:"#3f63c9"}
+};
+const WATER="#eef8fb",VMAX=500,POUR=50,SMALLCAP=150;
+const fmt=v=>v.toFixed(1).replace(".",",");
+const fmtF=f=>(Math.round(f*10)/10).toString().replace(".",",");
+let timer=null;
+const st={
+ comp:{citron:0,eau:0,bicarb:0,water:0},
+ small:{citron:SMALLCAP,eau:SMALLCAP,bicarb:SMALLCAP},
+ flow:0,drain:0,pendW:0,pendD:0,
+ on:false,penIn:false,val:null,stable:false,calme:0,
+ mesures:[]
+};
+function say(t,warn=false){const m=$("msg");m.textContent=t;m.classList.toggle("warn",warn);}
+
+/* =================== Moteur d’animation =================== */
+const NS="http://www.w3.org/2000/svg";
+function el(tag,a={},parent){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(parent)parent.append(e);return e;}
+let uid=0;const nid=p=>p+"-"+(++uid);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const easeOut=t=>1-Math.pow(1-t,3);
+const easeBack=t=>1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function tween(dur,fn,e=ease){if(reduce)dur=Math.min(dur,120);return new Promise(r=>{const t0=performance.now();function f(now){const t=Math.min(1,(now-t0)/dur);fn(e(t));if(t<1)requestAnimationFrame(f);else r();}requestAnimationFrame(f);});}
+const hex=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
+const css=a=>`rgb(${a.map(v=>Math.round(v)).join(",")})`;
+const mixA=(a,b,t)=>a.map((v,k)=>lerp(v,b[k],t));
+const GLASS="rgba(255,255,255,.28)",GSTROKE="#91aaa4";
+
+class Obj{
+ constructor(g,x,y,r=0){this.g=g;this.x=x;this.y=y;this.r=r;this.rest={x,y};this.apply();}
+ apply(){this.g.setAttribute("transform",`translate(${this.x.toFixed(2)} ${this.y.toFixed(2)}) rotate(${this.r.toFixed(2)})`);if(this.liqRot)this.liqRot.setAttribute("transform",`rotate(${(-this.r).toFixed(2)})`);}
+ to(x,y,o={}){const x0=this.x,y0=this.y,r0=this.r,r=o.r??0,d=Math.hypot(x-x0,y-y0);
+  const dur=o.dur??Math.min(950,280+d*1.25+Math.abs(r-r0)*1.5),lift=o.lift??(d>80?Math.min(70,d*.22):0);
+  return tween(dur,t=>{this.x=lerp(x0,x,t);this.y=lerp(y0,y,t)-Math.sin(Math.PI*t)*lift;this.r=lerp(r0,r,t);this.apply();},o.ease||ease);}
+ back(o={}){return this.to(this.rest.x,this.rest.y,o);}
+ shake(){const x0=this.x;return tween(480,t=>{this.x=x0+Math.sin(t*Math.PI*6)*7*(1-t);this.apply();},t=>t);}
+}
+function fallDrop(layer,x,y0,y1,color,r=4){
+ const d=el("path",{d:`M0,${-r*1.5} C${r*.9},${-r*.3} ${r},${r*.6} 0,${r} C${-r},${r*.6} ${-r*.9},${-r*.3} 0,${-r*1.5}Z`,fill:color,stroke:"rgba(0,0,0,.12)","stroke-width":.6,transform:`translate(${x} ${y0})`},layer);
+ return tween(Math.max(160,Math.sqrt(Math.max(1,y1-y0))*30),t=>d.setAttribute("transform",`translate(${x} ${lerp(y0,y1,t)})`),t=>t*t).then(()=>d.remove());
+}
+function ripple(layer,x,y,w=16,color="#fff"){
+ const e=el("ellipse",{cx:x,cy:y,rx:2,ry:1,fill:"none",stroke:color,"stroke-width":1.6,opacity:.9},layer);
+ tween(600,t=>{e.setAttribute("rx",2+w*t);e.setAttribute("ry",1+w*.22*t);e.setAttribute("opacity",.9*(1-t));},easeOut).then(()=>e.remove());
+}
+
+/* =================== Scène générique =================== */
+class Scene{
+ constructor(svg,top=0,h=460,bench=410){
+  this.svg=svg;svg.setAttribute("viewBox",`0 ${top} 960 ${h-top}`);svg.classList.add("scene");svg.setAttribute("role","group");
+  this.reg={};this.targets={};this.busy=false;this.sel=null;this.drag=null;this.down=null;
+  this.defs=el("defs",{},svg);
+  const w=el("linearGradient",{id:nid("w"),x1:0,y1:0,x2:0,y2:1},this.defs);el("stop",{offset:0,"stop-color":"#fbfdfc"},w);el("stop",{offset:1,"stop-color":"#edf3f1"},w);
+  const b=el("linearGradient",{id:nid("b"),x1:0,y1:0,x2:0,y2:1},this.defs);el("stop",{offset:0,"stop-color":"#e2eae7"},b);el("stop",{offset:1,"stop-color":"#d3ddd9"},b);
+  el("rect",{x:0,y:0,width:960,height:bench,fill:`url(#${w.id})`},svg);
+  el("rect",{x:0,y:bench,width:960,height:h-bench,fill:`url(#${b.id})`},svg);
+  el("rect",{x:0,y:bench,width:960,height:1.5,fill:"#fff",opacity:.9},svg);
+  this.lTgt=el("g",{},svg);this.lBack=el("g",{},svg);this.lMid=el("g",{},svg);this.lFront=el("g",{},svg);this.lTop=el("g",{},svg);
+  this.lFx=el("g",{"pointer-events":"none"},svg);this.lHint=el("g",{"pointer-events":"none"},svg);
+  svg.addEventListener("pointerdown",e=>this.onDown(e));
+  addEventListener("pointermove",e=>this.onMove(e));
+  addEventListener("pointerup",e=>this.onUp(e,false));
+  addEventListener("pointercancel",e=>this.onUp(e,true));
+ }
+ label(x,y,t){el("text",{x,y,class:"lbl"},this.lBack).textContent=t;}
+ pt(e){const m=this.svg.getScreenCTM();if(!m)return {x:0,y:0};const p=this.svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(m.inverse());}
+ target(id,r,label){const e=el("rect",{x:r[0],y:r[1],width:r[2],height:r[3],rx:16,class:"tgt",tabindex:0,role:"button","aria-label":label},this.lTgt);
+  this.targets[id]={id,x:r[0],y:r[1],w:r[2],h:r[3],el:e};
+  e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();this.keyTarget(id);}});}
+ add(id,obj,label,opt={}){obj.g.dataset.obj=id;obj.g.setAttribute("tabindex",0);obj.g.setAttribute("role","button");obj.g.setAttribute("aria-label",label);
+  this.reg[id]={id,obj,...opt};
+  obj.g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();this.keyObj(id);}});}
+ valid(){return true;}
+ targetAt(p,tool){for(const t of Object.values(this.targets)){if(tool&&!this.valid(tool,t.id))continue;if(p.x>=t.x&&p.x<=t.x+t.w&&p.y>=t.y&&p.y<=t.y+t.h)return t;}return null;}
+ showTargets(tool){for(const t of Object.values(this.targets)){t.el.classList.toggle("on",!!tool&&this.valid(tool,t.id));t.el.classList.remove("hover");}}
+ raise(o){this.lTop.append(o.g);o.g.classList.add("lifted");}
+ lower(o){(o.layer||this.lMid).append(o.g);o.g.classList.remove("lifted");}
+ onDown(e){
+  if(this.busy||e.button>0||this.down)return;
+  const g=e.target.closest("[data-obj]");const reg=g&&this.reg[g.dataset.obj];
+  this.down={id:e.pointerId,p:this.pt(e),reg:reg&&(!reg.can||reg.can())?reg:null,power:!!e.target.closest("[data-power]"),moved:false};
+ }
+ onMove(e){
+  const d=this.down;if(!d||e.pointerId!==d.id)return;const p=this.pt(e);
+  if(!d.moved){if(Math.hypot(p.x-d.p.x,p.y-d.p.y)<6||!d.reg||d.reg.click)return;d.moved=true;this.startDrag(d.reg,p);if(!this.drag)return;}
+  if(!this.drag)return;
+  const dr=this.drag,o=dr.obj;o.x=p.x+dr.dx;o.y=p.y+dr.dy;
+  if(dr.reg.tilt!==false){const v=Math.max(-14,Math.min(14,(p.x-dr.lx)*1.2));o.r=o.r*.82+v*.18;}
+  dr.lx=p.x;o.apply();
+  const t=this.targetAt(p,dr.reg.id);for(const x of Object.values(this.targets))x.el.classList.toggle("hover",x===t);
+ }
+ startDrag(reg,p){
+  if(this.sel&&this.sel!==reg){this.deselect();this.down=null;return;}
+  let o;if(this.sel===reg){o=reg.active;this.sel=null;}else{o=reg.spawn?reg.spawn():reg.obj;reg.pick&&reg.pick(o,"drag");}
+  reg.active=o;this.raise(o);
+  this.drag={reg,obj:o,dx:o.x-p.x,dy:o.y-p.y,lx:p.x};this.svg.classList.add("dragging");this.showTargets(reg.id);this.hints(true);
+ }
+ onUp(e,cancel){
+  const d=this.down;if(!d||e.pointerId!==d.id)return;this.down=null;const p=this.pt(e);
+  if(this.drag){const dr=this.drag;this.drag=null;this.svg.classList.remove("dragging");this.showTargets(null);
+   this.run(dr.reg,dr.obj,cancel?null:this.targetAt(p,dr.reg.id));return;}
+  if(cancel||this.busy)return;
+  if(d.power&&this.onPower){this.deselect();this.exec(()=>this.onPower());return;}
+  const t=this.sel?this.targetAt(p,this.sel.id):null;
+  if(this.sel&&t){const r=this.sel;this.sel=null;this.showTargets(null);this.run(r,r.active,t);return;}
+  if(d.reg){if(d.reg.click){this.deselect();this.exec(()=>d.reg.click());return;}
+   if(this.sel){this.deselect();return;}this.select(d.reg);return;}
+  if(this.sel){this.deselect();return;}
+  const t0=this.targetAt(p,null);if(t0&&this.onTargetClick)this.onTargetClick(t0.id);
+ }
+ async select(reg){
+  this.busy=true;const o=reg.spawn?reg.spawn():reg.obj;reg.active=o;this.raise(o);this.sel=reg;this.showTargets(reg.id);this.hints(true);
+  try{if(reg.pick)await reg.pick(o,"select");else await o.to(o.x,o.y-16,{dur:220,lift:0,r:0});}finally{this.busy=false;}
+ }
+ deselect(){if(!this.sel)return;const r=this.sel;this.sel=null;this.showTargets(null);this.run(r,r.active,null);}
+ async run(reg,obj,t){
+  this.busy=true;this.hints(true);
+  try{await this.handle(reg.id,obj,t?t.id:null);}catch(err){console.error(err);}
+  finally{this.busy=false;obj.g.classList.remove("lifted");render();}
+ }
+ exec(fn){this.q=(this.q||Promise.resolve()).then(async()=>{while(this.busy||this.drag)await wait(40);this.busy=true;this.hints(true);try{await fn();}catch(e){console.error(e);}finally{this.busy=false;render();}});}
+ keyObj(id){if(this.busy)return;const r=this.reg[id];if(!r)return;if(r.click){this.exec(()=>r.click());return;}if(this.sel){this.deselect();return;}this.select(r);}
+ keyTarget(id){if(this.busy)return;if(this.sel){if(!this.valid(this.sel.id,id)){say("Cet objet ne va pas ici.",true);return;}const r=this.sel;this.sel=null;this.showTargets(null);this.run(r,r.active,this.targets[id]);}else this.onTargetClick?.(id);}
+ hints(hide){this.lHint.replaceChildren();if(hide||this.busy||this.drag||this.sel||!this.hint)return;const h=this.hint();if(h)el("circle",{cx:h.x,cy:h.y,r:h.r||46,class:"hint"},this.lHint);}
+}
+
+
+
+function makePen(sc){
+ const g=el("g",{},sc.lMid);
+ const gid=nid("p"),lg=el("linearGradient",{id:gid,x1:0,y1:0,x2:1,y2:0},sc.defs);
+ [["0","#3a4954"],[".45","#26323a"],["1","#33424c"]].forEach(([o,c])=>el("stop",{offset:o,"stop-color":c},lg));
+ // sonde
+ el("rect",{x:-10,y:58,width:20,height:14,rx:3,fill:"#3d4b55"},g);
+ el("rect",{x:-5,y:70,width:10,height:41,rx:2,fill:"rgba(226,240,244,.9)",stroke:"#9ab3bb","stroke-width":1},g);
+ el("circle",{cx:0,cy:113,r:6.5,fill:"rgba(226,240,244,.95)",stroke:"#9ab3bb","stroke-width":1},g);
+ el("line",{x1:0,y1:72,x2:0,y2:110,stroke:"#9ab3bb","stroke-width":1},g);
+ // boîtier
+ el("rect",{x:-18,y:-112,width:36,height:174,rx:13,fill:`url(#${gid})`},g);
+ el("rect",{x:-15,y:-108,width:4,height:160,rx:2,fill:"#fff",opacity:.08},g);
+ const lcd=el("rect",{x:-13.5,y:-99,width:27,height:46,rx:4,fill:"#7f8c87",stroke:"#1a2329","stroke-width":1.5},g);
+ const unit=el("text",{x:-9,y:-90,"font-size":6,"font-weight":700,fill:"#183b20","font-family":"system-ui"},g);
+ const val=el("text",{x:0,y:-69,"text-anchor":"middle","font-size":11.5,"font-weight":800,fill:"#183b20","font-family":"ui-monospace,monospace"},g);
+ const icon=el("text",{x:0,y:-58,"text-anchor":"middle","font-size":8,"font-weight":800,fill:"#183b20","font-family":"system-ui"},g);
+ const pw=el("g",{"data-power":"1",style:"cursor:pointer"},g);
+ el("circle",{cx:0,cy:-33,r:8,fill:"#41505a",stroke:"#5d6c76","stroke-width":1.2},pw);
+ el("path",{d:"M-3,-36.5 A4.5,4.5 0 1 0 3,-36.5 M0,-38.5 V-33.5",stroke:"#cfd8dc","stroke-width":1.3,fill:"none","stroke-linecap":"round"},pw);
+ const led=el("circle",{cx:10,cy:-20,r:2,fill:"#55636b"},g);
+ el("text",{x:0,y:2,"text-anchor":"middle","font-size":9,"font-weight":800,fill:"#8fa3ad","font-family":"system-ui","letter-spacing":".05em"},g).textContent="pH";
+ // capuchon
+ const holder=el("g",{},g);const capShape=el("g",{},holder);
+ el("rect",{x:-15,y:-36.5,width:30,height:73,rx:8,fill:"#d9573f",opacity:.93},capShape);
+ el("rect",{x:-10,y:-30,width:3.5,height:58,rx:2,fill:"#fff",opacity:.35},capShape);
+ el("rect",{x:-15,y:-30,width:30,height:4,fill:"#b9432e",opacity:.8},capShape);
+ const P=new Obj(g,HOLD.x,HOLD.y);
+ Object.assign(P,{lcd,val,icon,unit,led,holder,capShape,capOff:0,setCapOff(v){P.capOff=v;holder.setAttribute("transform",`translate(0 ${88.5+v})`);}});
+ P.setCapOff(0);
+ return P;
+}
+
+
+/* =================== Chimie =================== */
+const vol=()=>st.comp.citron+st.comp.eau+st.comp.bicarb+st.comp.water;
+const vSol=()=>st.comp.citron+st.comp.eau+st.comp.bicarb;
+function phVrai(){
+ const V=vol();if(V<.5)return null;
+ let n=0;for(const i of IDS){const p=SOL[i].ph;n+=st.comp[i]*(Math.pow(10,-p)-Math.pow(10,p-14));}
+ const c=n/V,h=(c+Math.sqrt(c*c+4e-14))/2;return -Math.log10(h);
+}
+function nature(){const pres=IDS.filter(i=>st.comp[i]>.5);return pres.length===1?pres[0]:pres.length?"melange":null;}
+function couleur(){
+ const V=vol();if(V<.5)return hex(WATER);
+ let a=[0,0,0];for(const i of IDS)a=a.map((v,k)=>v+hex(SOL[i].teinte)[k]*st.comp[i]/V);
+ return a.map((v,k)=>v+hex(WATER)[k]*st.comp.water/V);
+}
+
+/* =================== Scène =================== */
+const B={x:500,base:400,w:200,h:230},PXML=207/VMAX;
+const HOLD={x:770,y:345},SCALE={x:880,top:80,bot:440};
+const surfY=()=>B.base-vol()*PXML;
+let sc,big={},pen,phArrow,streamW,streamD,faucetH,drainH,lastT=performance.now();
+
+function makeSmall(layer,x,i){
+ const g=el("g",{},layer),w=70,h=84;
+ const D=`M${-w/2},${-h/2} V${h/2-8} Q${-w/2},${h/2} ${-w/2+8},${h/2} H${w/2-8} Q${w/2},${h/2} ${w/2},${h/2-8} V${-h/2}`;
+ const cid=nid("c");el("path",{d:D+"Z"},el("clipPath",{id:cid},g));
+ const rot=el("g",{},el("g",{"clip-path":`url(#${cid})`},g));
+ const liq=el("rect",{x:-160,y:0,width:320,height:320,fill:SOL[i].teinte},rot);
+ const sur=el("rect",{x:-160,y:0,width:320,height:2.5,fill:"#fff",opacity:.5},rot);
+ el("path",{d:D,fill:GLASS,stroke:GSTROKE,"stroke-width":1.6},g);
+ el("path",{d:`M${w/2},${-h/2} q4,-1 7,-6`,fill:"none",stroke:GSTROKE,"stroke-width":1.6,"stroke-linecap":"round"},g);
+ el("path",{d:`M${-w/2+7},${-h/2+8} V${h/2-12}`,stroke:"#fff","stroke-width":3,"stroke-linecap":"round",opacity:.8},g);
+ el("rect",{x:-22,y:-6,width:44,height:20,rx:4,fill:"#fff",stroke:"#d5dfdb"},g);
+ el("text",{x:0,y:8,"text-anchor":"middle","font-size":9.5,"font-weight":700,fill:"#24403a","font-family":"system-ui"},g).textContent=SOL[i].etq;
+ const o=new Obj(g,x,470-h/2);o.liqRot=rot;o.w=w;o.h=h;o.sol=i;
+ o.setFill=f=>{const L=h/2-(h-10)*f*.85;liq.setAttribute("y",L);sur.setAttribute("y",L);liq.setAttribute("opacity",f>0?1:0);sur.setAttribute("opacity",f>0?.5:0);};
+ o.setFill(st.small[i]/SMALLCAP);
+ return o;
+}
+
+function build(){
+ sc=new Scene($("sc"),0,520,470);
+ // support élévateur
+ el("rect",{x:410,y:400,width:180,height:70,rx:6,fill:"#d6e0dc",stroke:"#bccbc6"},sc.lBack);
+ el("path",{d:"M425,412 L575,458 M575,412 L425,458",stroke:"#bccbc6","stroke-width":3},sc.lBack);
+ // grand bécher
+ const g=el("g",{transform:`translate(${B.x} ${B.base})`},sc.lBack),w=B.w,h=B.h;
+ const D=`M${-w/2},${-h} V-12 Q${-w/2},0 ${-w/2+12},0 H${w/2-12} Q${w/2},0 ${w/2},-12 V${-h}`;
+ const cid=nid("c");el("path",{d:D+"Z"},el("clipPath",{id:cid},g));
+ const wrap=el("g",{"clip-path":`url(#${cid})`},g);
+ big.liq=el("rect",{x:-w,y:0,width:w*2,height:h+20,fill:WATER,opacity:.95},wrap);
+ big.sur=el("ellipse",{cx:0,cy:0,rx:w/2,ry:4,fill:"#fff",opacity:.5},wrap);
+ el("path",{d:D,fill:GLASS,stroke:GSTROKE,"stroke-width":2},g);
+ el("path",{d:`M${-w/2},${-h} q-5,-1 -10,-8`,fill:"none",stroke:GSTROKE,"stroke-width":2,"stroke-linecap":"round"},g);
+ for(let v=50;v<=VMAX;v+=50){const y=-v*PXML,big5=v%100===0;
+  el("line",{x1:-w/2+8,x2:-w/2+(big5?30:20),y1:y,y2:y,stroke:"#8ea6a0","stroke-width":1.3},g);
+  if(big5)el("text",{x:-w/2+34,y:y+4,"font-size":10.5,fill:"#6d827c","font-weight":600,"font-family":"system-ui"},g).textContent=v+" mL";}
+ el("path",{d:`M${w/2-12},${-h+14} V-20`,stroke:"#fff","stroke-width":4,"stroke-linecap":"round",opacity:.8},g);
+ sc.label(B.x,500,"Grand bécher (500 mL)");
+ // robinet d'eau distillée
+ el("rect",{x:250,y:52,width:220,height:16,rx:6,fill:"#c7d4d0",stroke:"#a9bbb5"},sc.lFront);
+ el("rect",{x:452,y:60,width:18,height:38,rx:4,fill:"#c7d4d0",stroke:"#a9bbb5"},sc.lFront);
+ el("rect",{x:448,y:94,width:26,height:8,rx:3,fill:"#a9bbb5"},sc.lFront);
+ faucetH=el("g",{transform:"translate(410 52)"},sc.lFront);
+ el("rect",{x:-3,y:-24,width:6,height:24,fill:"#8ea29c"},faucetH);el("rect",{x:-18,y:-30,width:36,height:9,rx:4.5,fill:"#2c7a7b"},faucetH);
+ el("text",{x:330,y:44,class:"lbl"},sc.lBack).textContent="Eau distillée";
+ streamW=el("rect",{x:459,y:102,width:0,height:0,rx:2,fill:"#9fd6ee",opacity:.85},sc.lFx);
+ // vidange
+ el("rect",{x:598,y:380,width:66,height:12,rx:4,fill:"#c7d4d0",stroke:"#a9bbb5"},sc.lFront);
+ el("rect",{x:654,y:384,width:14,height:22,rx:3,fill:"#c7d4d0",stroke:"#a9bbb5"},sc.lFront);
+ drainH=el("g",{transform:"translate(630 380)"},sc.lFront);
+ el("rect",{x:-3,y:-16,width:6,height:16,fill:"#8ea29c"},drainH);el("rect",{x:-14,y:-21,width:28,height:8,rx:4,fill:"#b45309"},drainH);
+ // bidon de récupération
+ el("path",{d:"M632,420 H702 V462 Q702,470 694,470 H640 Q632,470 632,462 Z",fill:"rgba(255,255,255,.4)",stroke:GSTROKE,"stroke-width":1.5},sc.lBack);
+ big.waste=el("rect",{x:633.5,y:468,width:67,height:0,fill:"#dfe9e6"},sc.lBack);
+ sc.label(667,500,"Récupération");
+ streamD=el("rect",{x:658,y:406,width:0,height:0,rx:2,fill:WATER,opacity:.9},sc.lFx);
+ // échelle de pH
+ const lg=el("linearGradient",{id:"phg",x1:0,y1:1,x2:0,y2:0},sc.defs);
+ ["#e8303a","#f5893b","#f4d63c","#8cc84b","#2f9e8f","#2f7fb8","#5a2f86"].forEach((c,k)=>el("stop",{offset:k/6,"stop-color":c},lg));
+ el("rect",{x:SCALE.x,y:SCALE.top,width:26,height:SCALE.bot-SCALE.top,rx:8,fill:"url(#phg)"},sc.lBack);
+ for(let p=0;p<=14;p++){const y=phY(p);el("line",{x1:SCALE.x+26,x2:SCALE.x+(p%7===0?38:32),y1:y,y2:y,stroke:"#6d827c","stroke-width":1.2},sc.lBack);
+  if(p%2===0||p===7)el("text",{x:SCALE.x+42,y:y+4,"font-size":11,fill:"#4b615b","font-weight":p===7?800:600,"font-family":"system-ui"},sc.lBack).textContent=p;}
+ el("text",{x:SCALE.x+13,y:SCALE.top-10,class:"lbl"},sc.lBack).textContent="basique";
+ el("text",{x:SCALE.x+13,y:SCALE.bot+20,class:"lbl"},sc.lBack).textContent="acide";
+ el("text",{x:SCALE.x+13,y:SCALE.top-34,class:"lbl",style:"font-weight:800;fill:#10241f"},sc.lBack).textContent="Échelle de pH";
+ phArrow=el("g",{opacity:0},sc.lFront);
+ el("path",{d:"M0,0 L-12,-8 H-58 Q-64,-8 -64,-2 V2 Q-64,8 -58,8 H-12 Z",fill:"#10241f"},phArrow);
+ phArrow.txt=el("text",{x:-36,y:4.5,"text-anchor":"middle","font-size":12,"font-weight":800,fill:"#fff","font-family":"ui-monospace,monospace"},phArrow);
+ // support du stylo
+ el("rect",{x:735,y:460,width:76,height:10,rx:4,fill:"#c3d1cc"},sc.lBack);
+ el("rect",{x:798,y:225,width:7,height:237,rx:3,fill:"#c3d1cc"},sc.lBack);
+ el("rect",{x:772,y:222,width:33,height:9,rx:4,fill:"#b5c5bf"},sc.lBack);
+ sc.label(770,500,"Stylo pH");
+ // petits béchers
+ sc.small={};const sx={citron:80,eau:175,bicarb:270};
+ IDS.forEach(i=>{const o=makeSmall(sc.lMid,sx[i],i);sc.small[i]=o;sc.add("small:"+i,o,"Bécher "+SOL[i].du);sc.label(sx[i],500,SOL[i].court);});
+ // stylo
+ pen=makePen(sc);pen.capShape.remove();pen.x=HOLD.x;pen.y=HOLD.y;pen.rest={...HOLD};pen.apply();
+ sc.add("stylo",pen,"Stylo pH",{pick:(o,mode)=>{st.penIn=false;hideCallout();if(mode==="select")return o.to(o.x,Math.min(o.y,B.base-B.h-130),{dur:420,lift:0});}});
+ sc.target("becher",[395,40,215,370],"Grand bécher");
+ sc.target("support",[725,120,100,350],"Support du stylo");
+ sc.valid=(tool,t)=>tool==="stylo"?true:t==="becher";
+ sc.onPower=()=>powerToggle();
+ sc.handle=handle;
+ sc.onTargetClick=()=>say("Prends d’abord un petit bécher ou le stylo pH, puis touche le grand bécher.");
+ sc.hint=()=>{if(vol()<1)return {x:sc.small.citron.x,y:sc.small.citron.y,r:50};if(!st.on)return {x:pen.x,y:pen.y-33,r:20};if(!st.penIn)return {x:pen.x,y:pen.y-20,r:60};return null;};
+}
+const phY=p=>SCALE.bot-(SCALE.bot-SCALE.top)*p/14;
+
+/* =================== Callout =================== */
+let callout=null;
+function showCallout(){hideCallout();const g=el("g",{class:"callout",opacity:0},sc.lFx);
+ g.line=el("path",{stroke:"#0f766e","stroke-width":1.5,fill:"none"},g);g.dot=el("circle",{r:3,fill:"#0f766e"},g);
+ g.box=el("rect",{width:178,height:24,rx:12,fill:"#e8f5f2",stroke:"#9fd5cb"},g);
+ el("text",{"text-anchor":"middle"},g).textContent="seule la sonde est immergée";g.t=g.lastChild;
+ callout=g;placeCallout();tween(350,k=>g.setAttribute("opacity",k));}
+function placeCallout(){if(!callout)return;const x=pen.x,y=pen.y+100;
+ callout.line.setAttribute("d",`M${x-8},${y} L${x-60},${y+40}`);callout.dot.setAttribute("cx",x-8);callout.dot.setAttribute("cy",y);
+ callout.box.setAttribute("x",x-60-178+20);callout.box.setAttribute("y",y+40);callout.t.setAttribute("x",x-60-89+20);callout.t.setAttribute("y",y+56);}
+function hideCallout(){if(callout){callout.remove();callout=null;}}
+
+/* =================== Interactions =================== */
+const PEN_X=548;
+function penTarget(){const tip=Math.min(surfY()+26,B.base-10);return tip-119;}
+function immerge(){if(!st.penIn)return false;return (pen.y+119)-surfY()>=10;}
+async function handle(id,obj,tid){
+ if(id==="stylo"){
+  if(tid==="becher"){
+   const ty=penTarget(),above=B.base-B.h-130;
+   await obj.to(PEN_X,above);
+   await tween(800,k=>{obj.y=lerp(above,penTarget(),k);obj.apply();},easeOut);
+   sc.lower(obj);st.penIn=true;st.val=st.val??7;st.calme=0;
+   if(immerge()){ripple(sc.lFx,PEN_X,surfY(),24);showCallout();say(st.on?"Sonde plongée. Attends que l’affichage soit stable.":"Sonde plongée. Allume le stylo pour lire le pH.");}
+   else say(vol()<1?"Le bécher est vide : verse d’abord une solution.":"Pas assez de liquide pour immerger la sonde : ajoute de la solution ou de l’eau.",true);
+   return;
+  }
+  st.penIn=false;hideCallout();await obj.to(HOLD.x,HOLD.y);sc.lower(obj);
+  if(tid==="support")say("Stylo reposé sur son support.");
+  return;
+ }
+ // petit bécher
+ const i=id.split(":")[1],home=async()=>{await obj.back({r:0});sc.lower(obj);};
+ if(!tid){await home();return;}
+ if(st.small[i]<POUR){await obj.to(445,120);await obj.shake();say("Ce bécher est vide. Clique sur « Tout recommencer » pour le remplir.",true);await home();return;}
+ if(vol()+POUR>VMAX){await obj.to(445,120);await obj.shake();say("Le grand bécher est presque plein : vide-le d’abord.",true);await home();return;}
+ const autre=IDS.some(j=>j!==i&&st.comp[j]>.5);
+ const f=st.small[i]/SMALLCAP,th=72+(1-f)*38,rad=th*Math.PI/180;
+ const ox=35*Math.cos(rad)+42*Math.sin(rad),oy=35*Math.sin(rad)-42*Math.cos(rad);
+ const mx=440,my=B.base-B.h-14;
+ await obj.to(mx-ox,my-oy-26,{r:0});
+ await obj.to(mx-ox,my-oy,{r:th,dur:600,lift:0});
+ const line=el("line",{x1:mx,y1:my,x2:mx,y2:my,stroke:SOL[i].teinte,"stroke-width":6,"stroke-linecap":"round",opacity:.95},sc.lFx);
+ await tween(240,k=>line.setAttribute("y2",lerp(my,surfY(),k)),t=>t*t);
+ const v0=st.comp[i],s0=st.small[i];let last=0;
+ await tween(1100,k=>{st.comp[i]=v0+POUR*k;st.small[i]=s0-POUR*k;obj.setFill(st.small[i]/SMALLCAP);line.setAttribute("y2",surfY());
+  if(k-last>.12){last=k;ripple(sc.lFx,mx,surfY(),14);}},t=>t);
+ await tween(220,k=>line.setAttribute("y1",lerp(my,surfY(),k)),t=>t*t);line.remove();
+ st.comp[i]=v0+POUR;st.small[i]=s0-POUR;st.calme=0;st.stable=false;
+ await obj.to(mx-ox,my-oy-26,{r:0,dur:500,lift:0});await home();
+ say(autre?"Attention : tu as mélangé deux solutions différentes. Le pH mesuré est celui du mélange.":`50 mL ${SOL[i].de} versés. ${st.penIn?"Attends un affichage stable.":"Plonge le stylo pH dans le bécher."}`,autre);
+}
+async function powerToggle(){
+ st.on=!st.on;
+ if(st.on){pen.lcd.setAttribute("fill","#cdeaa8");pen.val.textContent="8.8.8";await wait(450);st.calme=0;st.stable=false;
+  say(st.penIn?"Stylo allumé. Attends un affichage stable.":"Stylo allumé. Plonge la sonde dans le grand bécher.");}
+ else say("Stylo éteint.");
+ display();
+}
+function noter(){
+ if(!st.on){say("Allume d’abord le stylo pH.",true);return;}
+ if(!immerge()){say("La sonde doit être plongée dans la solution.",true);return;}
+ if(!st.stable){say("Attends que l’affichage soit stable avant de noter.",true);return;}
+ const n=nature();
+ st.mesures.push({sol:n,vs:vSol(),ve:st.comp.water,vt:vol(),F:vol()/vSol(),ph:st.val});
+ renderMesures();
+ say(`Mesure notée : pH = ${fmt(st.val)} pour F = ${fmtF(vol()/vSol())}. Ajoute de l’eau et recommence.`);
+}
+
+/* =================== Boucle continue (robinets, stylo) =================== */
+function loop(now){
+ const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+ let V=vol(),addW=0,remD=0;
+ // eau
+ const wRate=st.flow*.6+(st.pendW>0?70:0);
+ if(wRate>0){addW=Math.min(wRate*dt,VMAX-V);if(st.flow===0)addW=Math.min(addW,st.pendW);if(st.pendW>0)st.pendW=Math.max(0,st.pendW-addW);
+  if(addW<=0){if(st.flow>0||st.pendW>0){st.flow=0;st.pendW=0;$("flow").value=0;say("Le grand bécher est plein (500 mL).",true);}}
+  else{st.comp.water+=addW;st.calme=0;st.stable=false;}}
+ V=vol();
+ // vidange
+ const dRate=st.drain*.8+(st.pendD>0?160:0);
+ if(dRate>0&&V>0){remD=Math.min(dRate*dt,V);const k=(V-remD)/V;for(const key in st.comp)st.comp[key]*=k;if(st.pendD>0)st.pendD=Math.max(0,st.pendD-remD);
+  if(vol()<.5){for(const key in st.comp)st.comp[key]=0;st.pendD=0;if(st.drain>0){st.drain=0;$("drain").value=0;}say("Le grand bécher est vide.");}}
+ else if(dRate>0&&V<=0){st.pendD=0;}
+ // visuels
+ const sy=surfY(),c=couleur();
+ big.liq.setAttribute("y",sy-B.base);big.sur.setAttribute("cy",sy-B.base);big.liq.setAttribute("fill",css(c));big.sur.setAttribute("opacity",vol()>1?.5:0);
+ const ww=addW>0?Math.min(9,2+wRate*.06):0;
+ streamW.setAttribute("width",ww);streamW.setAttribute("x",461-ww/2);streamW.setAttribute("height",ww?Math.max(0,sy-102):0);
+ if(ww&&Math.random()<.25)ripple(sc.lFx,461,sy,12);
+ const dw=remD>0?Math.min(8,2+dRate*.04):0;
+ streamD.setAttribute("width",dw);streamD.setAttribute("x",661-dw/2);streamD.setAttribute("height",dw?60:0);streamD.setAttribute("fill",css(c));
+ faucetH.setAttribute("transform",`translate(410 52) rotate(${-(st.flow+(st.pendW>0?60:0))*.8})`);
+ drainH.setAttribute("transform",`translate(630 380) rotate(${(st.drain+(st.pendD>0?60:0))*.8})`);
+ if(remD>0){big.wasteH=Math.min(44,(big.wasteH||0)+remD*.03);big.waste.setAttribute("y",468-big.wasteH);big.waste.setAttribute("height",big.wasteH);}
+ // le stylo suit le niveau
+ if(st.penIn&&!sc.busy&&!sc.drag){const t=penTarget();pen.y+=(t-pen.y)*Math.min(1,dt*7);pen.apply();
+  const im=immerge();if(im&&!callout)showCallout();if(!im&&callout)hideCallout();placeCallout();}
+ $("vol").textContent=Math.round(vol())+" mL";
+ requestAnimationFrame(loop);
+}
+/* Mesure du stylo : l'affichage rejoint la valeur vraie */
+setInterval(()=>{
+ if(!st.on||!immerge()){st.stable=false;display();return;}
+ const tv=phVrai();if(tv===null)return;
+ if(st.val===null)st.val=7;
+ const d=tv-st.val;
+ st.val+=d*.2+(Math.random()-.5)*Math.min(.12,Math.abs(d)*.3+.015);
+ if(Math.abs(d)<.04)st.calme++;else{st.calme=0;st.stable=false;}
+ if(st.calme>=6&&!st.stable){st.val=Math.round(tv*10)/10;st.stable=true;}
+ if(st.stable)st.val=Math.round(tv*10)/10;
+ display();
+},150);
+function display(){
+ const im=immerge(),v=!st.on?"":(!im||st.val===null)?"--.-":fmt(st.val);
+ const ic=!st.on||!im?"":st.stable?"✓ stable":"≈ …";
+ pen.lcd.setAttribute("fill",st.on?"#cdeaa8":"#7f8c87");pen.val.textContent=v;pen.icon.textContent=ic.slice(0,1);pen.unit.textContent=st.on?"pH":"";pen.led.setAttribute("fill",st.on?"#4ade80":"#55636b");
+ $("lcd-mirror").classList.toggle("off",!st.on);$("big-val").textContent=st.on?v:"--.-";$("big-stab").textContent=ic;
+ $("btn-power").textContent=st.on?"Éteindre le stylo":"Allumer le stylo";
+ const show=st.on&&im&&st.val!==null;
+ phArrow.setAttribute("opacity",show?1:0);
+ if(show){phArrow.setAttribute("transform",`translate(${SCALE.x-2} ${phY(Math.max(0,Math.min(14,st.val)))})`);phArrow.txt.textContent=fmt(st.val);}
+}
+
+/* =================== Tableau et graphique =================== */
+const NOMS={citron:"Jus de citron",eau:"Eau du robinet",bicarb:"Bicarbonate",melange:"Mélange"};
+const TRAIT={citron:SOL.citron.trait,eau:SOL.eau.trait,bicarb:SOL.bicarb.trait,melange:"#8a8a8a"};
+function renderMesures(){
+ const tb=$("mesures");
+ if(!st.mesures.length){tb.innerHTML=`<tr><td colspan="7" style="color:var(--muted)">Aucune mesure pour l’instant.</td></tr>`;}
+ else tb.innerHTML=st.mesures.map((m,k)=>`<tr><th>${NOMS[m.sol]}</th><td>${Math.round(m.vs)} mL</td><td>${Math.round(m.ve)} mL</td><td>${Math.round(m.vt)} mL</td><td>${fmtF(m.F)}</td><td><strong>${fmt(m.ph)}</strong></td><td class="del"><button type="button" data-action="del:${k}" aria-label="Supprimer la mesure ${k+1}">✕</button></td></tr>`).join("");
+ drawGraph();
+}
+function drawGraph(){
+ const g=$("graph");g.replaceChildren();
+ const L=44,R=444,T=16,Bo=244,X=f=>L+(R-L)*Math.log10(Math.max(1,Math.min(100,f)))/2,Y=p=>Bo-(Bo-T)*p/14;
+ el("rect",{x:L,y:T,width:R-L,height:Bo-T,fill:"#fafcfb",stroke:"#e2e9e6"},g);
+ for(let p=0;p<=14;p+=2){el("line",{x1:L,x2:R,y1:Y(p),y2:Y(p),stroke:"#eef3f1"},g);el("text",{x:L-8,y:Y(p)+4,"text-anchor":"end","font-size":11,fill:"#5d716b"},g).textContent=p;}
+ for(const f of [1,2,5,10,20,50,100]){el("line",{x1:X(f),x2:X(f),y1:T,y2:Bo,stroke:"#eef3f1"},g);el("text",{x:X(f),y:Bo+16,"text-anchor":"middle","font-size":11,fill:"#5d716b"},g).textContent=f;}
+ el("line",{x1:L,x2:R,y1:Y(7),y2:Y(7),stroke:"#0f766e","stroke-dasharray":"5 4","stroke-width":1.3},g);
+ el("text",{x:R-4,y:Y(7)-5,"text-anchor":"end","font-size":10.5,fill:"#0f766e","font-weight":700},g).textContent="neutre (pH 7)";
+ el("text",{x:(L+R)/2,y:274,"text-anchor":"middle","font-size":11.5,fill:"#10241f","font-weight":600},g).textContent="Facteur de dilution F (échelle logarithmique)";
+ el("text",{x:12,y:(T+Bo)/2,"text-anchor":"middle","font-size":11.5,fill:"#10241f","font-weight":600,transform:`rotate(-90 12 ${(T+Bo)/2})`},g).textContent="pH";
+ for(const s of Object.keys(TRAIT)){
+  const pts=st.mesures.filter(m=>m.sol===s).sort((a,b)=>a.F-b.F);if(!pts.length)continue;
+  if(pts.length>1&&s!=="melange")el("polyline",{points:pts.map(m=>`${X(m.F)},${Y(m.ph)}`).join(" "),fill:"none",stroke:TRAIT[s],"stroke-width":2,opacity:.6},g);
+  pts.forEach(m=>el("circle",{cx:X(m.F),cy:Y(m.ph),r:4.5,fill:TRAIT[s],stroke:"#fff","stroke-width":1.5},g));
+ }
+}
+
+/* =================== Commandes =================== */
+function render(){sc.hints();display();}
+function reset(){
+ for(const k in st.comp)st.comp[k]=0;IDS.forEach(i=>{st.small[i]=SMALLCAP;sc.small[i].setFill(1);});
+ st.flow=st.drain=st.pendW=st.pendD=0;$("flow").value=0;$("drain").value=0;big.wasteH=0;big.waste.setAttribute("height",0);
+ st.penIn=false;hideCallout();pen.to(HOLD.x,HOLD.y);st.val=null;st.stable=false;
+ say("Tout est remis à zéro. Verse 50 mL d’une solution dans le grand bécher.");render();
+}
+document.addEventListener("click",e=>{
+ const a=e.target.closest("button[data-action]");if(!a)return;const [k,x]=a.dataset.action.split(":");
+ if(k==="eau50"){if(vol()>=VMAX){say("Le grand bécher est plein.",true);return;}if(vol()<1)say("Le bécher est vide : verse d’abord une solution, sinon tu ne mesures que de l’eau distillée.",true);st.pendW+=POUR;}
+ else if(k==="vider")st.pendD=vol();
+ else if(k==="power")sc.exec(powerToggle);
+ else if(k==="noter")noter();
+ else if(k==="reset"){if(!sc.busy)reset();}
+ else if(k==="clear"){st.mesures=[];renderMesures();}
+ else if(k==="del"){st.mesures.splice(+x,1);renderMesures();}
+});
+$("flow").addEventListener("input",e=>{st.flow=+e.target.value;});
+$("drain").addEventListener("input",e=>{st.drain=+e.target.value;});
+
+build();renderMesures();display();sc.hints();requestAnimationFrame(loop);
+</script>
+</body></html>
