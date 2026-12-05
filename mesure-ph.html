@@ -5,385 +5,658 @@
 <title>Mesurer le pH · 2ASSP1</title>
 <style>
 *{box-sizing:border-box}
-:root{font:16px system-ui,sans-serif;color:#173431;background:#edf5f2;--green:#006454;--line:#c7ddd5}
-body{margin:0}main{max-width:1070px;margin:auto;padding:28px 16px 48px}
-header{margin-bottom:20px}header p{margin:7px 0}.meta{font-weight:750;color:var(--green)}
-h1{font-size:clamp(2rem,6vw,4rem);letter-spacing:-.05em;line-height:1;margin:10px 0}
-h2{font-size:1.28rem;margin:0 0 10px}p,li{line-height:1.55}li+li{margin-top:5px}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
-.layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}.layout>.card{margin:0}
-.controls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-button,select{font:inherit;min-height:44px;border-radius:8px;border:1px solid #93b7ab;background:white;color:#173431;padding:8px 11px}
-button{cursor:pointer;font-weight:650}button[aria-pressed=true],button.primary{background:var(--green);border-color:var(--green);color:white}button:disabled{opacity:.55;cursor:default}
+:root{font:16px system-ui,sans-serif;color:#173431;background:#edf5f2;--green:#006454;--line:#c7ddd5;--soft:#e8f4ef}
+body{margin:0}main{max-width:1120px;margin:auto;padding:24px 14px 48px}
+header p{margin:6px 0}.meta{font-weight:750;color:var(--green)}
+h1{font-size:clamp(2rem,6vw,3.6rem);letter-spacing:-.04em;line-height:1;margin:8px 0}
+h2{font-size:1.25rem;margin:0 0 10px}h3{font-size:1.02rem;margin:14px 0 6px}p,li{line-height:1.5}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.layout{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}.layout>.card{margin:0}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+button,select{font:inherit;min-height:42px;border-radius:8px;border:1px solid #93b7ab;background:#fff;color:#173431;padding:7px 11px}
+button{cursor:pointer;font-weight:650}button:disabled{opacity:.5;cursor:not-allowed}
+button[aria-pressed=true],button.primary{background:var(--green);border-color:var(--green);color:#fff}
 :focus-visible{outline:3px solid #a34a15;outline-offset:3px}
-.bench{display:grid;place-items:center;min-height:195px;background:linear-gradient(#e7f2ef 82%,#c4d9d3 82%);border-radius:12px;margin:12px 0}
-.glass{position:relative;width:110px;height:120px;border:2px solid #739a98;border-top:4px double #739a98;border-radius:3px 3px 18px 18px;background:linear-gradient(100deg,#fff9,#fff1 60%,#fff8);overflow:hidden}
-.liquid{position:absolute;inset:40% 4px 4px;border-radius:2px 2px 12px 12px;background:var(--liquid,#e2f1f3);border-top:2px solid #3b625938}
-.strip{width:24px;height:110px;border:1px solid #688076;background:linear-gradient(#fff 0 68%,var(--patch) 68%);transform:rotate(15deg);border-radius:3px}
-.display{font:750 clamp(2rem,6vw,3.8rem) ui-monospace,monospace;color:#1b3d31;background:#d6edca;border:7px solid #355953;border-radius:12px;padding:12px}
-.key{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.swatch{display:inline-block;padding:6px 8px;border:1px solid #627d73;border-radius:6px;background:var(--chip);color:#152521;font-weight:700}
-.status{min-height:2.6em}.notice{padding:9px 12px;background:#edf6f1;border-left:3px solid var(--green)}
-.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{border:1px solid var(--line);padding:9px;text-align:left}thead{background:#e8f4ef}
-details summary{font-weight:750;color:var(--green);cursor:pointer}details h3{margin-bottom:4px}.handout-title{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 [hidden]{display:none!important}
-@media(max-width:720px){.layout{grid-template-columns:1fr}}
-@media print{body,:root{background:white}main{padding:0;max-width:none}header,.layout,#log,#teacher,#print-sheet{display:none!important}#handout{border:none;margin:0;padding:0}td{height:2.8em}li{break-inside:avoid}}
-.workbench{padding:10px;background:#e8f4ef;border-radius:12px}
-.rack,.tools,.vessels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:12px}
-.rack{background:linear-gradient(transparent 27%,#9fb9b0 27% 34%,transparent 34% 72%,#7d9d91 72% 80%,transparent 80%)}
-.workbench button{font-size:.82rem;padding:5px;line-height:1.2}
-.rack button,.tools button,.vessels button{display:grid;justify-items:center;align-content:start;gap:6px;min-width:0}
-.rack button:not([aria-pressed=true]),.vessels button{background:#ffffffa8}
-.workbench i,.beaker-drawing{display:block;position:relative;font-style:normal}
-.tube-object i{width:24px;height:53px;border:2px solid #6c9997;border-top:4px double #6c9997;border-radius:3px 3px 13px 13px;background:linear-gradient(transparent 34%,var(--fluid) 34%);box-shadow:inset 4px 0 #fff8}
-.tools i{height:27px}
-.pipette{width:8px;border-radius:7px 7px 3px 3px;background:linear-gradient(#2c7775 0 42%,#b4dce4 42%);transform:rotate(24deg);border:1px solid #548287}
-.bottle{width:28px;background:#90d3ec;border:1px solid #458290;border-radius:7px 7px 4px 4px;padding-top:7px;color:#143a46;font-size:.62rem;font-weight:800}
-.bottle:before{content:"";position:absolute;top:-3px;left:8px;right:8px;height:6px;background:#315563;border-radius:2px}
-.wash{background:#d9eef4}.wash:after{content:"";position:absolute;top:-7px;left:13px;width:13px;height:10px;border:2px solid #315563;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
-.roll{width:27px;border:4px solid #f0bf50;border-radius:50%;background:white;box-shadow:0 0 0 1px #786844}
-.paper-piece{width:12px;border:1px solid #81928a;background:#fff8df;transform:rotate(16deg)}
-.probe-icon{width:24px;border:3px solid #294842;border-bottom-width:8px;background:#cbe9ab;color:#132b19;font-weight:800}
-.probe-icon:after{content:"";position:absolute;top:100%;left:5px;width:8px;height:9px;background:#294842}
-.vessel{position:relative}.beaker-drawing{width:35px;height:42px;border:2px solid #759e9a;border-top:4px double #759e9a;border-radius:3px 3px 9px 9px;background:linear-gradient(transparent 43%,var(--fluid,transparent) 43%)}
-.vessel.immersed .beaker-drawing:after{content:"pH";position:absolute;left:9px;top:-5px;width:14px;height:35px;border-radius:3px;background:linear-gradient(#cbe9ab 0 36%,#294842 36%);color:#132b19;font:700 8px system-ui}
-.dish{border-radius:50%;min-width:88px}.dish.has-paper:before{content:"";display:inline-block;width:11px;height:20px;margin-right:5px;vertical-align:middle;border:1px solid #72807a;background:var(--patch,#fff8df)}
 
-.tools [data-tool]{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
-.tool-ghost{position:fixed;z-index:20;transform:translate(-50%,-50%) scale(1.45);pointer-events:none;background:#fff;padding:6px;border-radius:6px;box-shadow:0 2px 8px #1a423e55}
-.tool-ghost i{display:block;position:relative;font-style:normal;height:27px}
-.drop-ready{outline:2px dashed #007d68;outline-offset:1px}
-.scissors{font-size:1.55rem}
-.dish.has-drop:before{content:"";display:inline-block;width:11px;height:13px;border-radius:60%;background:#c9e8ef;border:1px solid #6c929d;margin-right:5px}
-.probe-above .beaker-drawing:after{content:"pH";position:absolute;left:8px;top:-18px;width:15px;height:24px;border-radius:3px;background:linear-gradient(#cbe9ab 0 42%,#294842 42%);color:#132b19;font:700 8px system-ui}
+/* Étapes */
+.stepper{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 4px}
+.stepper button{display:flex;gap:6px;align-items:center}
+.stepper .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--green);font-size:.8rem}
+.stepper button[aria-current=step]{background:var(--green);color:#fff;border-color:var(--green)}
+.stepper button[aria-current=step] .num{background:#fff}
+.stepper .done .num{background:#2f8f5b;color:#fff}
+.stepper button[aria-current=step] .num{background:#fff;color:var(--green)}
+
+/* Paillasse */
+.paillasse{background:linear-gradient(#e8f4ef 78%,#c9ddd6 78%);border-radius:12px;padding:10px;display:grid;gap:10px}
+.zone-title{font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.04em;color:#4b6d65;margin:0}
+.shelf{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
+.obj{display:grid;justify-items:center;align-content:end;gap:5px;min-width:86px;font-size:.8rem;line-height:1.2;padding:6px;background:#ffffffb0}
+.obj small{color:#4b6d65;font-weight:600;min-height:1em}
+.obj[aria-pressed=true]{background:var(--green);color:#fff}.obj[aria-pressed=true] small{color:#d8f0e8}
+[data-tool]{touch-action:none;user-select:none;-webkit-user-select:none}
+.obj i,.obj b{display:block;position:relative;font-style:normal}
+.drop-ready{outline:2px dashed #007d68;outline-offset:2px}.drop-hover{background:#d4efe5!important}
+.ghost{position:fixed;z-index:30;pointer-events:none;transform:translate(-50%,-60%) scale(1.3);background:#fff;padding:6px;border-radius:8px;box-shadow:0 3px 10px #1a423e55}
+.ghost i{display:block;position:relative}
+
+.flacon{width:34px;height:46px;border:2px solid #5e8682;border-radius:6px 6px 8px 8px;background:linear-gradient(transparent 22%,var(--c) 22%)}
+.flacon:before{content:"";position:absolute;top:-9px;left:9px;width:12px;height:8px;background:#3d5f59;border-radius:2px}
+.flacon.pip:after{content:"";position:absolute;top:-30px;left:14px;width:5px;height:30px;background:linear-gradient(#2c7775 0 35%,#cfe9ee 35%);border-radius:3px 3px 1px 1px;border:1px solid #548287}
+.dropper{width:30px;height:44px;border-radius:7px 7px 6px 6px;background:#2f6fd6;border:1px solid #1d4a90;color:#fff;font:800 .6rem system-ui;display:grid!important;place-items:center}
+.dropper:before{content:"";position:absolute;top:-16px;left:9px;width:10px;height:16px;background:#1b1f24;border-radius:5px 5px 2px 2px}
+.rack{display:flex;gap:6px;flex-wrap:wrap;padding:6px;border-radius:10px;background:linear-gradient(transparent 30%,#9fb9b0 30% 37%,transparent 37% 74%,#7d9d91 74% 82%,transparent 82%)}
+.tube{width:26px;height:74px;border:2px solid #6c9997;border-top:4px double #6c9997;border-radius:3px 3px 13px 13px;background:linear-gradient(transparent var(--lvl),var(--c) var(--lvl));box-shadow:inset 4px 0 #fff8;transition:background .4s}
+.roll{width:40px;height:40px;border:7px solid #f0bf50;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #786844}
+.coupelle{width:78px;height:32px;border-radius:50%;border:2px solid #8aa7a2;background:radial-gradient(#fff 55%,#e3efec);display:grid!important;place-items:center}
+.goutte{position:absolute!important;width:16px;height:12px;border-radius:50%;background:#bfe3ee;border:1px solid #6c929d;left:31px;top:9px}
+.bande{position:absolute!important;width:44px;height:9px;left:17px;top:10px;border:1px solid #72807a;border-radius:2px;background:linear-gradient(90deg,#fff8df 0 45%,var(--c) 45%);transform:rotate(-8deg)}
+.becher{width:54px;height:64px;border:2px solid #759e9a;border-top:4px double #759e9a;border-radius:3px 3px 10px 10px;background:linear-gradient(transparent 40%,var(--c,transparent) 40%)}
+.becher.sonde:after{content:"";position:absolute;left:19px;top:-34px;width:14px;height:78px;border-radius:4px;background:linear-gradient(#cbe9ab 0 30%,#294842 30% 82%,#9aa 82%)}
+.becher.au-dessus:after{content:"";position:absolute;left:19px;top:-62px;width:14px;height:64px;border-radius:4px;background:linear-gradient(#cbe9ab 0 30%,#294842 30% 80%,#9aa 80%)}
+.pissette{width:34px;height:46px;border-radius:9px 9px 6px 6px;background:#d9eef4;border:1px solid #458290}
+.pissette:after{content:"";position:absolute;top:-12px;left:15px;width:16px;height:14px;border:3px solid #315563;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+.support{width:60px;height:12px;background:#7d9d91;border-radius:3px;margin-top:40px}
+.pen{width:30px;height:104px;border-radius:7px 7px 4px 4px;background:#294842;display:grid!important;justify-items:center;align-content:start;padding-top:8px}
+.pen .screen{width:24px;height:30px;background:#cbe9ab;border-radius:3px;font:800 .62rem ui-monospace,monospace;color:#132b19;display:grid;place-items:center}
+.pen .screen.off{background:#7b8a84;color:transparent}
+.pen:after{content:"";position:absolute;bottom:-14px;left:10px;width:10px;height:14px;background:#9aa;border-radius:0 0 4px 4px}
+.pen.cap:after{bottom:-24px;left:5px;width:20px;height:28px;background:#d04a2f;border-radius:3px 3px 6px 6px}
+.display{font:750 clamp(2rem,6vw,3.2rem) ui-monospace,monospace;color:#1b3d31;background:#d6edca;border:7px solid #355953;border-radius:12px;padding:8px 14px;display:inline-flex;gap:10px;align-items:center}
+.display.off{background:#7b8a84;color:#5e6b66}
+.stab{font:700 .9rem system-ui;color:#355953}
+
+.msg{min-height:2.6em;margin:8px 0 0;padding:9px 12px;background:#edf6f1;border-left:3px solid var(--green);border-radius:4px}
+.msg.warn{background:#fff3e6;border-color:#c06a1a}
+.proto{padding-left:1.3em}.proto li{margin:4px 0}.proto li.ok{color:#2f7a4f}.proto li.ok:before{content:"✓ ";font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:5px 8px;border:1px solid #627d73;border-radius:6px;background:var(--c);font-weight:700;font-size:.85rem}
+.nuancier{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.nuancier button{min-width:38px;min-height:38px;padding:4px;color:#132521;font-weight:800;border:1px solid #6a7f78}
+.nuancier button[aria-pressed=true]{outline:3px solid #173431;outline-offset:1px;color:#132521}
+.compare{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bigstrip{width:110px;height:26px;border:1px solid #72807a;border-radius:3px;background:linear-gradient(90deg,#fff8df 0 40%,var(--c) 40%)}
+
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:7px;text-align:left;vertical-align:middle}thead{background:#cfe6f7}
+td select{min-height:36px;padding:4px 6px;max-width:100%}
+.mark{font-weight:750;font-size:.85rem}.mark.ok{color:#2f7a4f}.mark.ko{color:#a3471a}
+
+/* Sécurité */
+.secu{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}
+@media(max-width:620px){.secu{grid-template-columns:1fr}}
+.quiz li{margin:8px 0}.quiz .controls{margin:4px 0}
+.lock{font-size:.85rem}
+
+@media print{
+ body,:root{background:#fff}main{padding:0;max-width:none}
+ main>*:not(#fiche){display:none!important}
+ #fiche{display:block!important;border:none;margin:0;padding:0}#fiche .noprint{display:none}
+ td{height:2.4em}
+}
 </style>
 </head>
 <body><main>
-<header><p class="meta">Physique-chimie · 2ASSP1 · Séquence 2</p><h1>Mesurer le pH</h1><p>Quelle méthode choisir pour mesurer le pH d’une solution ?</p></header>
-<div class="layout">
-<section class="card" aria-labelledby="sample-heading">
-<h2 id="sample-heading">Prélever et observer</h2>
-<p>Choisis une méthode, puis fais glisser les outils vers la paillasse. Tu peux aussi toucher l’outil, puis sa destination. Utilise un prélèvement neuf pour chaque méthode.</p>
-<div class="controls" id="samples" role="group" aria-label="Solution" hidden>
-<button type="button" data-sample="lemon" aria-pressed="true">Jus de citron</button>
-<button type="button" data-sample="water" aria-pressed="false">Eau du robinet</button>
-<button type="button" data-sample="bicarb" aria-pressed="false">Bicarbonate</button>
-</div>
-<div class="workbench" aria-label="Matériel interactif">
- <div class="rack" aria-label="Porte-tubes">
-  <button class="tube-object" data-tube="lemon" type="button" aria-pressed="true" style="--fluid:#f3d87c"><i></i>Citron</button>
-  <button class="tube-object" data-tube="water" type="button" aria-pressed="false" style="--fluid:#d2eef5"><i></i>Eau du robinet</button>
-  <button class="tube-object" data-tube="bicarb" type="button" aria-pressed="false" style="--fluid:#d5eff2"><i></i>Bicarbonate</button>
+<header>
+ <p class="meta">Physique-chimie · 2ASSP1 · Séquence 2</p>
+ <h1>Mesurer le pH</h1>
+ <p>Jus de citron, eau du robinet, solution de bicarbonate : acide, neutre ou basique ? Trois méthodes pour le savoir.</p>
+</header>
+
+<nav class="stepper" id="stepper" aria-label="Étapes du TP"></nav>
+
+<!-- 0 · Sécurité -->
+<section class="card step" id="step-0">
+ <h2>Document 4 · La sécurité au laboratoire</h2>
+ <div class="secu">
+  <div>
+   <svg id="eleve" viewBox="0 0 160 220" width="190" role="img" aria-label="Élève à équiper"></svg>
+   <div class="controls">
+    <button type="button" data-action="epi:blouse" aria-pressed="false">Enfiler la blouse</button>
+    <button type="button" data-action="epi:lunettes" aria-pressed="false">Mettre les lunettes</button>
+    <button type="button" data-action="epi:cheveux" aria-pressed="false">Attacher les cheveux</button>
+   </div>
+  </div>
+  <div>
+   <p>Équipe-toi, puis réponds par <strong>vrai</strong> ou <strong>faux</strong>.</p>
+   <ol class="quiz" id="quiz"></ol>
+   <p class="msg" id="msg-0" role="status">Commence par t’équiper.</p>
+  </div>
  </div>
- <div class="tools" aria-label="Instruments">
-  <button type="button" data-tool="pipette" aria-pressed="false"><i class="pipette"></i>Pipette compte-gouttes</button>
-  <button type="button" data-tool="bbt" aria-pressed="false"><i class="bottle">BBT</i>Indicateur</button>
-  <button type="button" data-tool="cut" aria-pressed="false"><i class="scissors">✂</i>Ciseaux</button>
-  <button type="button" id="paper-roll"><i class="roll"></i>Rouleau de papier pH</button>
-  <button type="button" data-tool="strip" aria-pressed="false" disabled><i class="paper-piece"></i>Bandelette découpée</button>
-  <button type="button" data-tool="probe" aria-pressed="false"><i class="probe-icon">pH</i>pH-mètre</button>
-  <button type="button" data-tool="rinse" aria-pressed="false"><i class="bottle wash"></i>Pissette d’eau distillée</button>
+</section>
+
+<!-- 1 · Conjecture -->
+<section class="card step" id="step-1" hidden>
+ <h2>1 · Avant les mesures, conjecturer</h2>
+ <p>Pour chaque solution, indique si tu penses qu’elle est acide, neutre ou basique. Ce n’est pas noté : tu vérifieras ta conjecture par la mesure.</p>
+ <div class="table-wrap"><table><thead><tr><th>Solution</th><th>Ma conjecture</th></tr></thead><tbody id="tab-conj"></tbody></table></div>
+ <p class="msg" id="msg-1" role="status">Choisis une réponse pour chaque solution.</p>
+</section>
+
+<!-- 2 · BBT -->
+<section class="step" id="step-2" hidden>
+ <div class="layout">
+  <div class="card">
+   <h2>Document 1 · Le bleu de bromothymol (BBT)</h2>
+   <p>Fais glisser un flacon sur un tube, ou touche le flacon puis le tube.</p>
+   <div class="paillasse" id="pail-2"></div>
+   <p class="msg" id="msg-2" role="status">Verse un peu de chaque solution dans le tube qui porte son nom.</p>
+   <div class="controls"><button type="button" data-action="reset-bbt">Vider et rincer les tubes</button></div>
+  </div>
+  <div class="card">
+   <h3>Protocole</h3>
+   <ol class="proto" id="proto-2">
+    <li><strong>Verser</strong> un peu de solution dans chaque tube.</li>
+    <li><strong>Ajouter</strong> quelques gouttes de BBT dans chaque tube avec le flacon compte-gouttes.</li>
+    <li><strong>Observer</strong> et <strong>noter</strong> la couleur obtenue.</li>
+   </ol>
+   <div class="chips"><span class="chip" style="--c:#f2d64a">Jaune · acide (pH &lt; 6)</span><span class="chip" style="--c:#7cc690">Vert · zone de virage</span><span class="chip" style="--c:#86b8ea">Bleu · basique (pH &gt; 7,6)</span></div>
+   <h3>2 · Mes résultats avec le BBT</h3>
+   <div class="table-wrap"><table><thead><tr><th>Solution</th><th>Couleur</th><th>Caractère</th><th></th></tr></thead><tbody id="tab-2"></tbody></table></div>
+  </div>
  </div>
- <div class="vessels" aria-label="Béchers de mesure">
-  <button type="button" class="vessel" data-beaker="lemon" aria-label="Bécher de jus de citron"><span class="beaker-drawing"></span>Citron</button>
-  <button type="button" class="vessel" data-beaker="water" aria-label="Bécher d’eau du robinet"><span class="beaker-drawing"></span>Eau du robinet</button>
-  <button type="button" class="vessel" data-beaker="bicarb" aria-label="Bécher de bicarbonate"><span class="beaker-drawing"></span>Bicarbonate</button>
+</section>
+
+<!-- 3 · Papier pH -->
+<section class="step" id="step-3" hidden>
+ <div class="layout">
+  <div class="card">
+   <h2>Document 2 · Le papier pH</h2>
+   <p>Prends la pipette d’un flacon pour déposer une goutte, puis prends une bandelette neuve sur le rouleau.</p>
+   <div class="paillasse" id="pail-3"></div>
+   <p class="msg" id="msg-3" role="status">Dépose une goutte de chaque solution dans la coupelle qui porte son nom.</p>
+   <div class="controls"><button type="button" data-action="reset-pap">Nettoyer et sécher les coupelles</button></div>
+  </div>
+  <div class="card">
+   <h3>Protocole</h3>
+   <ol class="proto" id="proto-3">
+    <li><strong>Déposer</strong> une goutte de solution dans une coupelle propre et sèche.</li>
+    <li><strong>Mettre</strong> une bandelette neuve en contact avec la goutte.</li>
+    <li><strong>Comparer</strong> la couleur au nuancier et <strong>relever</strong> la valeur correspondante.</li>
+   </ol>
+   <h3>Nuancier</h3>
+   <div id="nuancier"></div>
+   <h3>2 · Mes résultats avec le papier pH</h3>
+   <div class="table-wrap"><table><thead><tr><th>Solution</th><th>Couleur</th><th>pH lu</th><th>Caractère</th><th></th></tr></thead><tbody id="tab-3"></tbody></table></div>
+  </div>
  </div>
- <div class="controls">
-  <button type="button" id="bbt-cup">Tube de test BBT</button>
-  <button type="button" id="dish" class="dish">Coupelle</button>
-  <button type="button" id="rinse-cup" class="vessel"><span class="beaker-drawing"></span>Bécher de rinçage</button>
-  <button type="button" id="reset-dish">Vider la coupelle</button>
+</section>
+
+<!-- 4 · Stylo pH -->
+<section class="step" id="step-4" hidden>
+ <div class="layout">
+  <div class="card">
+   <h2>Document 3 · Le stylo pH</h2>
+   <p>Le stylo a été étalonné par l’enseignant. Déplace-le en le faisant glisser (ou touche-le, puis sa destination).</p>
+   <div class="paillasse" id="pail-4"></div>
+   <div class="controls">
+    <button type="button" data-action="cap" id="btn-cap">Retirer le capuchon</button>
+    <button type="button" data-action="power" id="btn-power">Allumer</button>
+    <button type="button" class="primary" data-action="noter">Noter la valeur</button>
+   </div>
+   <p class="msg" id="msg-4" role="status">Retire le capuchon de protection, puis allume le stylo.</p>
+  </div>
+  <div class="card">
+   <div class="display off" id="big-display" aria-live="off"><span id="big-val">--.-</span><span class="stab" id="big-stab"></span></div>
+   <h3>Protocole</h3>
+   <ol class="proto" id="proto-4">
+    <li><strong>Allumer</strong> le stylo pH. <strong>Rincer</strong> la sonde à l’eau distillée et la <strong>laisser</strong> s’égoutter.</li>
+    <li><strong>Plonger</strong> seulement la sonde dans la solution. <strong>Attendre</strong> un affichage stable et <strong>noter</strong> le pH.</li>
+    <li><strong>Rincer</strong> la sonde entre les mesures et à la fin. <strong>Recommencer</strong> pour les deux autres solutions.</li>
+   </ol>
+   <h3>3 · Mes résultats avec le stylo pH</h3>
+   <div class="table-wrap"><table><thead><tr><th>Solution</th><th>pH mesuré</th><th>Caractère</th><th></th></tr></thead><tbody id="tab-4"></tbody></table></div>
+  </div>
  </div>
- <p id="manipulation" role="status">Choisis une méthode, puis touche le matériel à utiliser.</p>
-</div>
-<div class="bench" id="bench" aria-label="Observation simulée"></div>
-<p class="notice">Les valeurs de la simulation servent à la démonstration. Reportez vos propres mesures sur la fiche élève.</p>
 </section>
-<section class="card" aria-labelledby="method-heading">
-<h2 id="method-heading">Comparer les méthodes</h2>
-<div class="controls" id="methods" role="group" aria-label="Méthode">
-<button type="button" data-method="bbt" aria-pressed="true">BBT</button>
-<button type="button" data-method="paper" aria-pressed="false">Papier pH</button>
-<button type="button" data-method="meter" aria-pressed="false">pH-mètre</button>
-</div>
-<div id="bbt-panel"><p>Avec la pipette, transfère un prélèvement dans le tube de test BBT. Sélectionne ensuite le flacon de BBT et touche le tube de test. Compare sa teinte à la solution d’origine.</p>
-<div class="key"><span class="swatch" style="--chip:#f5dc45">Jaune · &lt; 6,0</span><span class="swatch" style="--chip:#80c594">Zone de virage · 6,0 à 7,6</span><span class="swatch" style="--chip:#87bde9">Bleu · &gt; 7,6</span></div>
-<button type="button" class="primary" id="add-bbt" hidden>Ajouter le BBT</button></div>
-<div id="paper-panel" hidden><p>Dépose une goutte de solution dans la coupelle propre et sèche. Coupe une bandelette neuve avec les ciseaux, puis pose-la au contact de la goutte. Compare sa couleur au nuancier.</p>
-<div class="key" aria-label="Extrait du nuancier">
-<span class="swatch" style="--chip:#f08872">2</span><span class="swatch" style="--chip:#ffba72">3</span>
-<span class="swatch" style="--chip:#9ed18a">7</span><span class="swatch" style="--chip:#78c7ae">8</span><span class="swatch" style="--chip:#85c1dc">9</span>
-</div>
-<div class="controls"><button type="button" class="primary" id="wet-paper" hidden>Déposer la goutte</button>
-<label>Lecture <select id="paper-reading" disabled><option value="">Choisir…</option><option>2 à 3</option><option>3</option><option>7</option><option>7 à 8</option><option>8</option><option>8 à 9</option><option>Difficile à lire</option></select></label></div>
-</div>
-<div id="meter-panel" hidden><p>Étalonne le pH-mètre. Remplis un bécher avec la pipette, place la sonde au-dessus du bécher de rinçage et utilise la pissette. Plonge ensuite la sonde dans le bécher de solution.</p>
-<div class="controls"><button type="button" id="calibrate">Étalonner · tampons 4,00 / 7,00 / 10,00</button>
-<button type="button" id="rinse" hidden>Rincer l’électrode</button><button type="button" class="primary" id="measure" hidden>Mesurer le pH</button></div>
-<div class="controls"><button type="button" id="drift" aria-pressed="false">Simuler une dérive</button><button type="button" id="verify">Contrôler avec le tampon 7,00</button></div>
-</div>
-<p class="status" id="feedback" role="status">Observe la couleur initiale du jus de citron.</p>
+
+<!-- 5 · Bilan -->
+<section class="card step" id="step-5" hidden>
+ <h2>Bilan · Ma conjecture était-elle juste ?</h2>
+ <div class="table-wrap"><table><thead><tr><th>Solution</th><th>Conjecture</th><th>BBT</th><th>Papier pH</th><th>Stylo pH</th><th>Conclusion</th></tr></thead><tbody id="tab-bilan"></tbody></table></div>
+ <h3>Comparer les méthodes</h3>
+ <ul>
+  <li><strong>BBT</strong> : indique seulement une zone (acide, zone de virage, basique). Une teinte verte ne veut pas dire « pH = 7 exactement ».</li>
+  <li><strong>Papier pH</strong> : donne une valeur approchée, à l’unité près. La lecture dépend de l’éclairage et de la couleur de la solution.</li>
+  <li><strong>Stylo pH</strong> : donne une valeur décimale, à condition qu’il soit étalonné et que la sonde soit rincée.</li>
+ </ul>
+ <h3>Ranger le poste</h3>
+ <ul class="proto" id="rangement"></ul>
+ <div class="controls"><button type="button" data-action="eliminer" aria-pressed="false">Vider les solutions dans le récipient indiqué par l’enseignant</button></div>
+ <p class="msg" id="msg-5" role="status"></p>
 </section>
-</div>
-<section class="card" id="log"><h2>Résultats de la démonstration</h2>
-<div class="table-wrap"><table><thead><tr><th>Solution</th><th>BBT</th><th>Papier pH</th><th>pH-mètre</th></tr></thead><tbody id="results"></tbody></table></div>
+
+<!-- Fiche élève imprimable -->
+<section class="card" id="fiche">
+ <div class="controls noprint" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Fiche élève · Mesures au laboratoire</h2><button type="button" data-action="print">Imprimer la fiche</button></div>
+ <p>Classe 2ASSP1 · Nom : _____________________________ · Date : ______________</p>
+ <p><strong>1 – Avant les mesures, conjecturer</strong> le caractère acide, neutre ou basique de chaque solution.<br>
+ Jus de citron : ……………… &nbsp; Eau du robinet : ……………… &nbsp; Solution de bicarbonate : ………………</p>
+ <p><strong>2 – Réaliser</strong> le protocole expérimental des documents 1 et 2.</p>
+ <div class="table-wrap"><table><thead><tr><th>BBT · Solution</th><th>Couleur</th><th>Caractère</th></tr></thead>
+ <tbody><tr><th>Jus de citron</th><td></td><td></td></tr><tr><th>Eau du robinet</th><td></td><td></td></tr><tr><th>Bicarbonate</th><td></td><td></td></tr></tbody></table></div>
+ <br>
+ <div class="table-wrap"><table><thead><tr><th>Papier pH · Solution</th><th>Couleur</th><th>pH lu</th><th>Caractère</th></tr></thead>
+ <tbody><tr><th>Jus de citron</th><td></td><td></td><td></td></tr><tr><th>Eau du robinet</th><td></td><td></td><td></td></tr><tr><th>Bicarbonate</th><td></td><td></td><td></td></tr></tbody></table></div>
+ <p><strong>3 – Réaliser</strong> le protocole expérimental du document 3.</p>
+ <div class="table-wrap"><table><thead><tr><th>Solution</th><th>Jus de citron</th><th>Eau du robinet</th><th>Bicarbonate</th></tr></thead>
+ <tbody><tr><th>Mesure du pH avec le pH-mètre</th><td></td><td></td><td></td></tr></tbody></table></div>
+ <p><strong>4 – Conclure.</strong> Ta conjecture était-elle juste ? Quelle méthode choisirais-tu pour un contrôle rapide ? Pour une valeur précise ? Justifie.</p>
+ <p>________________________________________________________________________________</p>
+ <p>________________________________________________________________________________</p>
 </section>
-<section class="card" id="handout">
-<div class="handout-title"><h2>Fiche élève · Mesures au laboratoire</h2><button type="button" id="print-sheet">Imprimer la fiche</button></div>
-<p>Classe 2ASSP1 · Noms : _____________________________ · Date : ______________</p>
-<ol>
-<li>Étiquette trois échantillons : jus de citron, eau du robinet et solution de bicarbonate. Prévois des prélèvements séparés pour les trois méthodes et garde un témoin de jus de citron sans BBT.</li>
-<li>Ajoute le BBT au prélèvement prévu. Note la couleur et indique ce qu’elle permet de dire sur le pH. Compare le jus de citron au témoin si sa couleur gêne l’observation.</li>
-<li>Dépose une goutte dans une coupelle propre et sèche, puis mets une bandelette neuve au contact de la goutte. Respecte le délai de lecture de la notice et note une valeur approchée ou un intervalle.</li>
-<li>Vérifie l’étalonnage selon la notice de l’appareil. Rince l’électrode à l’eau déminéralisée entre les solutions, élimine l’excès d’eau sans frotter, puis attends une lecture stable.</li>
-</ol>
-<div class="table-wrap"><table><thead><tr><th>Solution</th><th>BBT · couleur et interprétation</th><th>Papier pH · estimation</th><th>pH-mètre · valeur</th></tr></thead>
-<tbody><tr><th>Jus de citron</th><td></td><td></td><td></td></tr><tr><th>Eau du robinet</th><td></td><td></td><td></td></tr><tr><th>Solution de bicarbonate</th><td></td><td></td><td></td></tr></tbody></table></div>
-<h3>Comparer et conclure</h3>
-<ol>
-<li>Les trois méthodes classent-elles tes solutions de la même façon ? Repère un écart ou une lecture incertaine et propose une explication.</li>
-<li>Pour l’eau du robinet, quelle différence fais-tu entre une teinte verte et une valeur numérique proche de 7 ?</li>
-<li>Quelle méthode choisirais-tu pour un contrôle rapide sur le terrain ? Pour mesurer un jus coloré ? Justifie chaque choix par un avantage et une limite, en tenant compte du temps et du coût.</li>
-</ol>
-<p>________________________________________________________________________________</p><p>________________________________________________________________________________</p>
-</section>
-<details class="card" id="teacher"><summary>Déroulé et repères pour l’enseignant</summary>
-<h3>1 h 25 avec les 2ASSP1</h3>
-<ol>
-<li><strong>5 min · Lancer.</strong> Demander ce qu’on peut réellement lire avec chaque outil.</li>
-<li><strong>15 min · Projeter.</strong> Comparer les trois méthodes sur l’eau du robinet. Montrer le témoin de citron et le contrôle du pH-mètre qui dérive.</li>
-<li><strong>40 min · Mesurer en binômes.</strong> Chaque binôme mesure les trois solutions. Prévoir une rotation si les pH-mètres sont partagés. Préparer les solutions et les tampons selon le matériel disponible.</li>
-<li><strong>15 min · Comparer.</strong> Mettre les résultats de plusieurs groupes en commun. Discuter teintes, délai de stabilisation, coût du consommable et coût d’achat ou d’entretien de l’appareil.</li>
-<li><strong>10 min · Conclure et ranger.</strong> Faire justifier un choix de méthode par écrit, puis ranger les postes et stocker l’électrode selon la notice.</li>
-</ol>
-<h3>Résultats illustratifs de la simulation</h3>
-<p>Citron : pH 2,60, BBT jaune potentiellement masqué, papier autour de 3. Eau du robinet : pH 7,20, BBT bleu-vert, papier autour de 7. Bicarbonate : pH 8,30, BBT bleu, papier autour de 8. L’eau du robinet, le citron et la solution préparée peuvent donner d’autres mesures. L’étalonnage simulé à 4,00 / 7,00 / 10,00 ne couvre pas le pH du citron. Pour affiner la mesure réelle du citron, suivre la notice et utiliser, si l’appareil le permet, un tampon adapté à la zone acide.</p>
-<p>Le BBT change de teinte vers pH 6,0 à 7,6. Une même couleur hors de cette zone correspond à un ensemble de pH. Le papier fournit une estimation, sensible à l’éclairage et à la teinte de l’échantillon. Le centième affiché par le pH-mètre est un pas d’affichage. La justesse dépend aussi de l’étalonnage, de l’électrode et des conditions de mesure.</p>
-<p><strong>Difficultés à anticiper.</strong> Empêcher la contamination en réservant un prélèvement à chaque méthode. Accepter un intervalle si le nuancier hésite. Éviter de déduire « pH 7 exactement » d’une teinte verte. Si le tampon 7,00 affiche 7,34, vérifier l’électrode, réétalonner puis reprendre les mesures douteuses.</p>
+
+<details class="card" id="prof"><summary><strong>Repères pour l’enseignant</strong></summary>
+ <h3>Déroulé conseillé (1 h 25)</h3>
+ <ol>
+  <li><strong>5 min · Sécurité.</strong> L’étape 0 de la simulation reprend le document 4 ; l’accès aux mesures est bloqué tant qu’elle n’est pas validée.</li>
+  <li><strong>5 min · Conjecture</strong> (question 1), sans correction : elle est confrontée aux mesures dans le bilan.</li>
+  <li><strong>45 min · Mesures en binômes</strong> : BBT, papier pH puis stylo pH (questions 2 et 3). La simulation peut servir de démonstration projetée ou de rattrapage.</li>
+  <li><strong>20 min · Bilan</strong> : comparer conjectures et mesures, discuter les limites de chaque méthode.</li>
+  <li><strong>10 min · Rangement</strong> : sonde rincée, capuchon remis, solutions éliminées selon vos consignes.</li>
+ </ol>
+ <h3>Valeurs de la simulation</h3>
+ <p>Valeurs illustratives : citron pH 2,6 (BBT jaune, papier vers 2–3), eau du robinet pH 7,2 (BBT vert, papier vers 7), bicarbonate pH 8,3 (BBT bleu, papier vers 8). Selon l’eau du robinet et la concentration de la solution de bicarbonate, vos mesures réelles peuvent différer ; l’eau du robinet peut aussi donner un BBT bleu-vert.</p>
+ <p>Le papier pH est accepté à ±1 unité de la valeur simulée. Pour l’eau du robinet au stylo (7,2), « neutre » et « basique » sont acceptés : l’occasion de discuter de « très proche de 7 ».</p>
 </details>
 </main>
+
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const samples={
- lemon:{name:"Jus de citron",ph:2.60,color:"#f3d87c",bbt:"#e8c740",observation:"Jaune, proche de la couleur du témoin. Si la teinte initiale masque le jaune, la lecture est incertaine.",paper:"#f7a576"},
- water:{name:"Eau du robinet",ph:7.20,color:"#e1f1f4",bbt:"#65baa2",observation:"Bleu-vert : le pH se situe dans la zone de virage.",paper:"#99cf91"},
- bicarb:{name:"Solution de bicarbonate",ph:8.30,color:"#e5f1f4",bbt:"#528bd5",observation:"Bleu : le pH dépasse environ 7,6.",paper:"#7fc8b8"}
+const IDS=["citron","eau","bicarb"];
+const SOL={
+ citron:{nom:"Jus de citron",court:"Citron",ph:2.6,teinte:"#f3d87c",bbt:"#e8c43a",bbtNom:"Jaune",papier:"#f2763b"},
+ eau:{nom:"Eau du robinet",court:"Eau du robinet",ph:7.2,teinte:"#dcedf3",bbt:"#5db37c",bbtNom:"Vert",papier:"#8cc84b"},
+ bicarb:{nom:"Solution de bicarbonate",court:"Bicarbonate",ph:8.3,teinte:"#e4f0f2",bbt:"#3f7fd0",bbtNom:"Bleu",papier:"#4fb26a"}
 };
-const log=Object.fromEntries(Object.keys(samples).map(key=>[key,{bbt:"—",paper:"—",meter:"—"}]));
-let sample="lemon",method="bbt",shown=false,meterText="—",calibrated=false,rinsed=false,drift=false,timer=null;
-const format=v=>v.toFixed(2).replace(".",",");
-function status(text){$("feedback").textContent=text;}
-function cancelMeasure(){
- if(timer!==null){clearTimeout(timer);timer=null;rinsed=false;}
- $("measure").disabled=false;
+const NUANCIER=[["#e8303a","rouge"],["#ee5a3a","rouge-orangé"],["#f5893b","orange"],["#f8b33a","orange-jaune"],["#f4d63c","jaune"],["#c9d83f","jaune-vert"],["#8cc84b","vert clair"],["#4fb26a","vert"],["#2f9e8f","vert-bleu"],["#2f7fb8","bleu"],["#3a5aa8","bleu foncé"],["#4a3f97","indigo"],["#5a2f86","violet"],["#4a2470","violet foncé"]];
+const STEPS=["Sécurité","Conjecture","BBT","Papier pH","Stylo pH","Bilan"];
+const QUIZ=[
+ ["Je peux goûter le jus de citron puisqu’il est alimentaire.",false,"Au laboratoire, on ne goûte jamais une solution, même alimentaire."],
+ ["Je prélève les solutions avec une pipette compte-gouttes, jamais à la bouche.",true,"Exact : on ne pipette jamais à la bouche."],
+ ["En cas de projection dans l’œil, j’attends la fin du TP pour en parler.",false,"Non : on rince immédiatement à grande eau et on prévient l’enseignant."],
+ ["Je vide les solutions là où l’enseignant l’indique, pas forcément dans l’évier.",true,"Exact : on élimine les solutions selon les consignes de l’enseignant."]
+];
+const CAR=["acide","neutre","basique"];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fmt=v=>v.toFixed(1).replace(".",",");
+
+const st={
+ step:0,
+ epi:{blouse:false,lunettes:false,cheveux:false},quiz:[null,null,null,null],
+ conj:{citron:"",eau:"",bicarb:""},
+ bbt:Object.fromEntries(IDS.map(i=>[i,{sol:false,g:0}])),
+ pap:Object.fromEntries(IDS.map(i=>[i,{goutte:false,bande:false}])),lecture:null,
+ sty:{cap:true,on:false,lieu:"support",propre:false,dernier:null,val:null,stable:false,egoutte:false},
+ rep:{
+  bbt:Object.fromEntries(IDS.map(i=>[i,{couleur:"",car:""}])),
+  pap:Object.fromEntries(IDS.map(i=>[i,{ph:null,couleur:"",car:""}])),
+  sty:Object.fromEntries(IDS.map(i=>[i,{ph:null,car:""}]))
+ },
+ elimine:false
+};
+let sel=null,timer=null;
+
+function say(text,warn=false){const m=$("msg-"+st.step);if(!m)return;m.textContent=text;m.classList.toggle("warn",warn);}
+
+/* ---------- Validation des étapes ---------- */
+const secuOK=()=>Object.values(st.epi).every(Boolean)&&st.quiz.every((r,i)=>r===QUIZ[i][1]);
+const conjOK=()=>IDS.every(i=>st.conj[i]);
+const bbtCarAttendu={Jaune:"acide",Vert:"neutre",Bleu:"basique"};
+function bbtRow(i){const r=st.rep.bbt[i];if(!r.couleur||!r.car)return null;return {couleur:r.couleur===SOL[i].bbtNom,car:r.car===bbtCarAttendu[SOL[i].bbtNom]};}
+function papRow(i){const r=st.rep.pap[i];if(r.ph===null)return null;const lu=Math.abs(r.ph-SOL[i].ph)<=1;if(!r.car)return {lu,car:null};const att=r.ph<7?"acide":r.ph===7?"neutre":"basique";return {lu,car:r.car===att};}
+function styRow(i){const r=st.rep.sty[i];if(r.ph===null||!r.car)return null;const ok=i==="citron"?r.car==="acide":i==="bicarb"?r.car==="basique":r.car!=="acide";return {car:ok};}
+const done=[
+ secuOK,conjOK,
+ ()=>IDS.every(i=>{const r=bbtRow(i);return r&&r.couleur&&r.car;}),
+ ()=>IDS.every(i=>{const r=papRow(i);return r&&r.lu&&r.car;}),
+ ()=>IDS.every(i=>{const r=styRow(i);return r&&r.car;}),
+ ()=>false
+];
+const unlocked=n=>n===0||(n===1?secuOK():secuOK()&&conjOK());
+
+/* ---------- Navigation ---------- */
+function renderStepper(){
+ $("stepper").innerHTML=STEPS.map((s,n)=>`<button type="button" data-action="go:${n}" ${n===st.step?'aria-current="step"':""} class="${done[n]()?"done":""}" ${unlocked(n)?"":"disabled"}><span class="num">${done[n]()?"✓":n}</span>${s}${unlocked(n)?"":' <span class="lock" aria-label="verrouillé">🔒</span>'}</button>`).join("");
 }
-function renderBench(){
- const bench=$("bench"), item=document.createElement("div"), data=samples[sample];
- if(method==="meter"){item.className="display";item.textContent=meterText;}
- else if(method==="paper"&&shown){item.className="strip";item.style.setProperty("--patch",data.paper);item.setAttribute("role","img");item.setAttribute("aria-label","Zone réactive colorée de la bandelette");}
- else{item.className="glass";item.setAttribute("role","img");item.setAttribute("aria-label",method==="bbt"&&shown?data.observation:"Prélèvement de "+data.name.toLowerCase());const liquid=document.createElement("div");liquid.className="liquid";liquid.style.setProperty("--liquid",method==="bbt"&&shown?data.bbt:data.color);item.append(liquid);}
- bench.replaceChildren(item);
-}
-function renderLog(){
- $("results").replaceChildren(...Object.entries(samples).map(([id,data])=>{
-  const row=document.createElement("tr"), name=document.createElement("th");
-  name.scope="row";name.textContent=data.name;row.append(name);
-  for(const key of ["bbt","paper","meter"]) row.insertCell().textContent=log[id][key];
-  return row;
- }));
-}
-function changeSelection(){
- cancelMeasure();shown=false;meterText="—";$("paper-reading").disabled=true;$("paper-reading").value="";
- for(const button of document.querySelectorAll("[data-sample]"))button.setAttribute("aria-pressed",button.dataset.sample===sample);
- for(const button of document.querySelectorAll("[data-method]"))button.setAttribute("aria-pressed",button.dataset.method===method);
- for(const key of ["bbt","paper","meter"])$(key+"-panel").hidden=key!==method;
- status(method==="bbt"?"Observe la couleur du prélèvement avant d’ajouter le BBT.":method==="paper"?"Dépose une goutte, puis estime le pH.":calibrated?"Vérifie que l’électrode est rincée avant la mesure.":"Commence par l’étalonnage.");
- renderBench();
-}
-for(const button of document.querySelectorAll("[data-sample]"))button.onclick=()=>{sample=button.dataset.sample;changeSelection();};
-for(const button of document.querySelectorAll("[data-method]"))button.onclick=()=>{method=button.dataset.method;changeSelection();};
-$("add-bbt").onclick=()=>{shown=true;const result=samples[sample].observation;log[sample].bbt=result;status(result);renderBench();renderLog();};
-$("wet-paper").onclick=()=>{shown=true;$("paper-reading").disabled=false;status("Compare la bandelette au nuancier. Une lecture entre deux graduations est possible.");renderBench();};
-$("paper-reading").onchange=event=>{log[sample].paper=event.target.value||"—";status(event.target.value?"Estimation enregistrée. Compare-la à la valeur du pH-mètre.":"Choisis une estimation.");renderLog();};
-$("calibrate").onclick=()=>{cancelMeasure();calibrated=true;rinsed=false;drift=false;$("drift").setAttribute("aria-pressed","false");meterText="—";renderBench();status("Étalonnage simulé terminé. Rince maintenant l’électrode.");};
-$("rinse").onclick=()=>{cancelMeasure();rinsed=true;status("Électrode rincée. Tu peux lancer une mesure.");};
-$("measure").onclick=()=>{
- if(!calibrated){status("Étalonne d’abord l’appareil.");return;}
- if(!rinsed){status("Rince d’abord l’électrode.");return;}
- rinsed=false;$("measure").disabled=true;meterText="…";renderBench();status("Attends la stabilisation de la mesure.");
- timer=setTimeout(()=>{timer=null;$("measure").disabled=false;meterText=format(samples[sample].ph+(drift?.34:0));log[sample].meter=meterText+(drift?" (à vérifier)":"");renderBench();renderLog();status("Lecture stabilisée : "+meterText+".");},700);
-};
-$("drift").onclick=()=>{cancelMeasure();drift=!drift;$("drift").setAttribute("aria-pressed",String(drift));if(drift){for(const row of Object.values(log))if(row.meter!=="—"&&!row.meter.includes("à vérifier"))row.meter+=" (à vérifier)";renderLog();}status(drift?"Une dérive est simulée. Contrôle l’appareil avec le tampon.":"Dérive simulée désactivée. Les lectures signalées restent à refaire.");};
-$("verify").onclick=()=>{if(!calibrated){status("Étalonne d’abord l’appareil.");return;}cancelMeasure();rinsed=false;meterText=drift?"7,34":"7,00";renderBench();status(drift?"Le tampon de pH 7,00 affiche 7,34. Réétalonne l’appareil puis refais les mesures douteuses.":"Le tampon de pH 7,00 affiche 7,00. Le contrôle est satisfaisant à ce point.");};
-$("print-sheet").onclick=()=>window.print();
-let tool=null,pipetteSample=null,cut=false,paperOnDish=false,paperSample=null;
-let probeAtRinse=false;
-let bbtSample=null,bbtAdded=false;
-const filled=new Set();
-const tubes=document.querySelectorAll("[data-tube]");
-const instruments=document.querySelectorAll("[data-tool]");
-const beakers=document.querySelectorAll("[data-beaker]");
-function say(text){$("manipulation").textContent=text;}
-function showEquipment(){
- for(const button of tubes) button.setAttribute("aria-pressed",String(button.dataset.tube===sample));
- for(const button of instruments) button.setAttribute("aria-pressed",String(button.dataset.tool===tool));
- document.querySelector('[data-tool="strip"]').disabled=!cut;
- for(const button of beakers) button.style.setProperty("--fluid",filled.has(button.dataset.beaker)?samples[button.dataset.beaker].color:"transparent");
- $("dish").classList.toggle("has-paper",paperOnDish);
- $("dish").classList.toggle("has-drop",Boolean(paperSample)&&!paperOnDish);
- $("rinse-cup").classList.toggle("probe-above",probeAtRinse);
- $("dish").style.setProperty("--patch",paperSample?samples[paperSample].paper:"#fff8df");
- $("bbt-cup").style.background=bbtSample?(bbtAdded?samples[bbtSample].bbt:samples[bbtSample].color):"";
-}
-function clearImmersion(){
- for(const button of beakers)button.classList.remove("immersed");
-}
-function selectMethod(next){
- document.querySelector('[data-method="'+next+'"]').click();
- clearImmersion();
-}
-function selectSample(id){
- if(sample!==id)document.querySelector('[data-sample="'+id+'"]').click();
-}
-for(const button of document.querySelectorAll("[data-method]"))button.addEventListener("click",()=>{
- tool=pipetteSample=null;probeAtRinse=false;clearImmersion();showEquipment();
- say(method==="bbt"?"Prends la pipette pour transférer la solution dans le tube de test."
-   :method==="paper"?"Dépose une goutte dans la coupelle, puis coupe une bandelette neuve."
-   :"Remplis un bécher avec la pipette, puis étalonne et rince le pH-mètre.");
-});
-for(const button of tubes)button.onclick=()=>{
- selectSample(button.dataset.tube);
- clearImmersion();
- if(tool==="pipette"){
-  pipetteSample=sample;
-  say("Pipette chargée. Touche le récipient prévu pour cette méthode.");
- }else say("Solution sélectionnée. Prends la pipette pour en prélever.");
- showEquipment();
-};
-for(const button of instruments)button.onclick=()=>{
- const next=button.dataset.tool;
- if(next==="bbt"&&method!=="bbt")selectMethod("bbt");
- if((next==="cut"||next==="strip")&&method!=="paper")selectMethod("paper");
- if((next==="probe"||next==="rinse")&&method!=="meter")selectMethod("meter");
- tool=next;
- if(next==="cut")say("Amène les ciseaux sur le rouleau pour couper une bandelette.");
- else if(next==="strip")say("Dépose la bandelette au contact de la goutte.");
- else if(next==="pipette"){
-  pipetteSample=sample;
-  say("Pipette chargée avec le contenu du tube sélectionné. Touche un autre tube pour changer de solution, ou dépose le prélèvement.");
- }else if(next==="bbt")say("Touche le tube de test contenant le prélèvement.");
- else if(next==="probe")say("Touche un bécher rempli pour y plonger la sonde.");
- else say("Dirige la pissette vers la sonde au-dessus du bécher de rinçage.");
- showEquipment();
-};
-function consumePipette(){
- pipetteSample=null;tool=null;showEquipment();
-}
-$("bbt-cup").onclick=()=>{
- if(tool==="pipette"&&pipetteSample&&method==="bbt"){
-  bbtSample=pipetteSample;bbtAdded=false;consumePipette();
-  say("Le tube de test contient le prélèvement. Sélectionne le flacon de BBT.");
- }else if(tool==="bbt"&&bbtSample){
-  selectSample(bbtSample);$("add-bbt").click();bbtAdded=true;tool=null;showEquipment();
-  say("Compare la teinte du tube de test à celle de la solution d’origine.");
- }else say("Transfère d’abord un prélèvement avec la pipette dans le tube de test BBT.");
-};
-$("paper-roll").onclick=()=>{
- if(tool!=="cut"){say("Sélectionne les ciseaux pour découper une bandelette.");return;}
- cut=true;tool="strip";showEquipment();
- say("Bandelette découpée. Amène-la au contact de la goutte dans la coupelle.");
-};
-$("dish").onclick=()=>{
- if(method!=="paper"){say("Choisis d’abord la méthode du papier pH.");return;}
- if(paperOnDish){say("Vide la coupelle pour recommencer avec une bandelette neuve.");return;}
- if(tool==="pipette"&&pipetteSample&&!paperSample){
-  paperSample=pipetteSample;consumePipette();
-  say("Goutte déposée. Coupe une bandelette neuve et pose-la sur la goutte.");
- }else if(tool==="strip"&&cut&&paperSample){
-  cut=false;paperOnDish=true;tool=null;selectSample(paperSample);$("wet-paper").click();showEquipment();
-  say("Observe le changement de couleur et estime le pH avec le nuancier.");
- }else say(paperSample?"Dépose une bandelette neuve sur la goutte.":"Dépose d’abord une goutte avec la pipette.");
-};
-$("rinse-cup").onclick=()=>{
- if(method!=="meter"){say("Choisis la méthode du pH-mètre.");return;}
- if(timer!==null){say("Attends que la lecture se stabilise.");return;}
- if(tool==="probe"){
-  clearImmersion();probeAtRinse=true;tool=null;
-  say("La sonde est au-dessus du bécher de rinçage. Utilise la pissette.");
- }else if(tool==="rinse"&&probeAtRinse){
-  $("rinse").click();tool=null;
-  say("Sonde rincée et égouttée. Déplace le pH-mètre vers un bécher de solution.");
- }else say("Place d’abord le pH-mètre au-dessus du bécher de rinçage.");
- showEquipment();
-};
-$("reset-dish").onclick=()=>{
- paperOnDish=false;paperSample=null;tool=null;
- if(method==="paper")changeSelection();
- showEquipment();say("Coupelle vide. Coupe une bandelette neuve.");
-};
-for(const button of beakers)button.onclick=()=>{
- const id=button.dataset.beaker;
- if(method!=="meter"){say("Ces trois béchers sont réservés au pH-mètre.");return;}
- if(tool==="pipette"&&pipetteSample===id){
-  filled.add(id);consumePipette();say("Bécher rempli. Étalonne et rince la sonde, puis sélectionne le pH-mètre.");
- }else if(tool==="pipette")say("Le prélèvement doit correspondre à l’étiquette du bécher.");
- else if(tool==="probe"&&filled.has(id)){
-  if(timer!==null){say("Attends que la lecture se stabilise avant de déplacer la sonde.");return;}
-  if(!calibrated||!rinsed){say(!calibrated?"Étalonne le pH-mètre avant de plonger la sonde.":"Rince la sonde avant de plonger le pH-mètre.");return;}
-  selectSample(id);probeAtRinse=false;clearImmersion();button.classList.add("immersed");
-  $("measure").click();showEquipment();say("Sonde plongée. Attends que l’affichage se stabilise.");
- }else say("Remplis le bécher avec la pipette ou sélectionne le pH-mètre pour mesurer.");
-};
-$("calibrate").addEventListener("click",clearImmersion);
-$("verify").addEventListener("click",clearImmersion);
-const toolButton = name => document.querySelector('[data-tool="'+name+'"]');
-const testTargets = {
- pipette:"[data-tube], [data-beaker], #dish, #bbt-cup",
- bbt:"#bbt-cup",cut:"#paper-roll",strip:"#dish",probe:"[data-beaker], #rinse-cup",rinse:"#rinse-cup"
-};
-for(const button of instruments){
- const name=button.dataset.tool;
- let start=null, ghost=null, suppressClick=false;
- function clean(){
-  ghost?.remove();ghost=null;start=null;
-  document.querySelectorAll(".drop-ready").forEach(target=>target.classList.remove("drop-ready"));
- }
- button.addEventListener("pointerdown",event=>{
-  if(!event.isPrimary||event.button!==0)return;
-  suppressClick=false;
-  start={id:event.pointerId,x:event.clientX,y:event.clientY};
- });
- button.addEventListener("pointermove",event=>{
-  if(start?.id!==event.pointerId)return;
-  if(!ghost){
-   if(Math.hypot(event.clientX-start.x,event.clientY-start.y)<7)return;
-   if(!button.hasPointerCapture(event.pointerId))button.setPointerCapture(event.pointerId);
-   ghost=document.createElement("span");ghost.className="tool-ghost";ghost.setAttribute("aria-hidden","true");
-   ghost.append(button.querySelector("i").cloneNode(true));document.body.append(ghost);
-   document.querySelectorAll(testTargets[name]).forEach(target=>target.classList.add("drop-ready"));
-  }
-  ghost.style.left=event.clientX+"px";ghost.style.top=event.clientY+"px";
- });
- button.addEventListener("pointercancel",clean);
- button.addEventListener("lostpointercapture",clean);
- button.addEventListener("pointerup",event=>{
-  if(start?.id!==event.pointerId)return;
-  const dragging=Boolean(ghost);clean();if(!dragging)return;
-  suppressClick=true;
-  const target=document.elementFromPoint(event.clientX,event.clientY)?.closest(testTargets[name]);
-  if(!target){say("Dépose le matériel sur un récipient ou un objet compatible.");return;}
-  if(tool!==name)button.click();
-  target.click();
- });
- button.addEventListener("click",event=>{
-  if(!event.isTrusted||!suppressClick||event.detail===0)return;
-  suppressClick=false;event.stopImmediatePropagation();
- },true);
+function go(n){
+ if(!unlocked(n))return;
+ st.step=n;sel=null;
+ document.querySelectorAll(".step").forEach((s,k)=>s.hidden=k!==n);
+ render();
 }
 
-showEquipment();
-changeSelection();renderLog();
+/* ---------- Étape 0 : sécurité ---------- */
+function drawEleve(){
+ const e=st.epi;
+ $("eleve").innerHTML=`
+ ${e.cheveux?"":`<path d="M48 55 Q40 110 52 125 L62 120 Q55 90 60 60Z M112 55 Q120 110 108 125 L98 120 Q105 90 100 60Z" fill="#6b4226"/>`}
+ <rect x="50" y="95" width="60" height="85" rx="14" fill="#6b8fb5"/>
+ <rect x="60" y="178" width="16" height="36" fill="#34475e"/><rect x="84" y="178" width="16" height="36" fill="#34475e"/>
+ ${e.blouse?`<path d="M44 98 Q80 86 116 98 L120 196 L40 196Z" fill="#fff" stroke="#9fb1ab" stroke-width="2"/><path d="M80 92 L80 196" stroke="#9fb1ab" stroke-width="2"/><path d="M66 92 L80 112 L94 92" fill="none" stroke="#9fb1ab" stroke-width="2"/><circle cx="84" cy="130" r="2.5" fill="#9fb1ab"/><circle cx="84" cy="152" r="2.5" fill="#9fb1ab"/><rect x="92" y="120" width="14" height="12" fill="none" stroke="#9fb1ab"/>`:""}
+ <circle cx="80" cy="62" r="28" fill="#e9b892"/>
+ <path d="M52 58 Q56 30 80 30 Q104 30 108 58 Q96 44 80 44 Q64 44 52 58Z" fill="#6b4226"/>
+ ${e.cheveux?`<circle cx="80" cy="26" r="10" fill="#6b4226"/><rect x="74" y="33" width="12" height="4" rx="2" fill="#d04a2f"/>`:""}
+ <circle cx="70" cy="62" r="3" fill="#2b2b2b"/><circle cx="90" cy="62" r="3" fill="#2b2b2b"/>
+ <path d="M72 76 Q80 81 88 76" stroke="#8a4b33" stroke-width="2" fill="none"/>
+ ${e.lunettes?`<rect x="59" y="54" width="20" height="15" rx="5" fill="#bfe3f055" stroke="#1d3d4a" stroke-width="2.5"/><rect x="81" y="54" width="20" height="15" rx="5" fill="#bfe3f055" stroke="#1d3d4a" stroke-width="2.5"/><path d="M79 60 L81 60 M59 60 L52 58 M101 60 L108 58" stroke="#1d3d4a" stroke-width="2.5"/>`:""}`;
+ document.querySelectorAll("[data-action^='epi:']").forEach(b=>b.setAttribute("aria-pressed",String(st.epi[b.dataset.action.split(":")[1]])));
+}
+function renderQuiz(){
+ $("quiz").innerHTML=QUIZ.map((q,i)=>{const r=st.quiz[i];const ok=r!==null&&r===q[1];
+  return `<li>${q[0]}<div class="controls"><button type="button" data-action="quiz:${i}:1" aria-pressed="${r===true}">Vrai</button><button type="button" data-action="quiz:${i}:0" aria-pressed="${r===false}">Faux</button>${r===null?"":`<span class="mark ${ok?"ok":"ko"}" style="align-self:center">${ok?"✓ "+q[2]:"✗ Relis le document 4."}</span>`}</div></li>`;}).join("");
+}
+
+/* ---------- Étape 1 : conjecture ---------- */
+function buildConj(){
+ $("tab-conj").innerHTML=IDS.map(i=>`<tr><th>${SOL[i].nom}</th><td><select data-field="conj:${i}" aria-label="Conjecture pour ${SOL[i].nom}"><option value="">Choisir…</option>${CAR.map(c=>`<option value="${c}">${cap(c)}</option>`).join("")}</select></td></tr>`).join("");
+}
+
+/* ---------- Étape 2 : BBT ---------- */
+function couleurTube(i){const t=st.bbt[i];if(!t.sol)return "transparent";if(t.g===0)return SOL[i].teinte;if(t.g===1)return `color-mix(in srgb, ${SOL[i].bbt} 55%, ${SOL[i].teinte})`;return SOL[i].bbt;}
+function pail2(){
+ return `<p class="zone-title">Flacons de solutions et indicateur</p><div class="shelf">
+ ${IDS.map(i=>`<button type="button" class="obj" data-tool="flacon:${i}" aria-pressed="${sel==="flacon:"+i}"><i class="flacon" style="--c:${SOL[i].teinte}"></i>${SOL[i].court}<small>flacon témoin</small></button>`).join("")}
+ <button type="button" class="obj" data-tool="bbt" aria-pressed="${sel==="bbt"}"><i class="dropper">BBT</i>Flacon de BBT<small>compte-gouttes</small></button></div>
+ <p class="zone-title">Tubes à essai sur porte-tubes</p><div class="rack">
+ ${IDS.map(i=>{const t=st.bbt[i];return `<button type="button" class="obj" data-target="tube:${i}" aria-label="Tube ${SOL[i].court}${t.sol?", contient la solution":", vide"}${t.g?", "+t.g+" gouttes de BBT":""}"><i class="tube" style="--c:${couleurTube(i)};--lvl:${t.sol?"48%":"100%"}"></i>${SOL[i].court}<small>${t.g?t.g+" goutte"+(t.g>1?"s":""):t.sol?"solution":"vide"}</small></button>`;}).join("")}</div>`;
+}
+function act2(tool,target){
+ const [k,i]=target.split(":");if(k!=="tube")return;
+ const t=st.bbt[i];
+ if(!tool){say("Prends d’abord un flacon : fais-le glisser sur le tube, ou touche-le puis touche le tube.");return;}
+ if(tool.startsWith("flacon:")){
+  const s=tool.split(":")[1];
+  if(s!==i){say(`Ce tube est étiqueté « ${SOL[i].court} ». Verse le ${SOL[s].court.toLowerCase()} dans le tube qui porte son nom.`,true);return;}
+  if(t.sol){say("Ce tube contient déjà la solution : un peu suffit.");return;}
+  t.sol=true;sel=null;
+  const reste=IDS.filter(j=>!st.bbt[j].sol).length;
+  say(reste?`Solution versée dans le tube « ${SOL[i].court} ». Encore ${reste} tube${reste>1?"s":""} à remplir.`:"Les trois tubes sont remplis. Prends le flacon de BBT et ajoute quelques gouttes dans chaque tube.");
+ }else if(tool==="bbt"){
+  if(!t.sol){say("Ce tube est vide : verse d’abord la solution.",true);return;}
+  if(t.g>=4){say("Quelques gouttes suffisent : n’en ajoute plus.",true);return;}
+  t.g++;
+  if(t.g===1)say("Une goutte de BBT. Ajoute encore une ou deux gouttes.");
+  else say(i==="citron"?"Observe la couleur. Compare avec le flacon témoin : le jus de citron est déjà jaunâtre au départ.":`${t.g} gouttes dans le tube « ${SOL[i].court} ». Observe et note la couleur obtenue.`);
+ }else say("Cet objet ne sert pas ici.",true);
+}
+function buildTab2(){
+ $("tab-2").innerHTML=IDS.map(i=>`<tr><th>${SOL[i].court}</th>
+ <td><select data-field="bbt-couleur:${i}" aria-label="Couleur ${SOL[i].court}"><option value="">—</option><option>Jaune</option><option>Vert</option><option>Bleu</option></select></td>
+ <td><select data-field="bbt-car:${i}" aria-label="Caractère ${SOL[i].court}"><option value="">—</option>${CAR.map(c=>`<option value="${c}">${cap(c)}</option>`).join("")}</select></td>
+ <td class="mark" id="mk2-${i}"></td></tr>`).join("");
+}
+function upd2(){
+ IDS.forEach(i=>{const en=st.bbt[i].g>=2;document.querySelectorAll(`[data-field$=":${i}"][data-field^="bbt-"]`).forEach(s=>s.disabled=!en);
+  const r=bbtRow(i),m=$("mk2-"+i);
+  if(!en){m.textContent="";m.className="mark";return;}
+  if(!r){m.textContent="";m.className="mark";return;}
+  if(r.couleur&&r.car){m.textContent="✓";m.className="mark ok";}
+  else{m.className="mark ko";m.textContent=!r.couleur?"✗ Regarde à nouveau le tube.":"✗ Relis le tableau du document 1.";}
+ });
+ const p=$("proto-2").children;
+ p[0].classList.toggle("ok",IDS.every(i=>st.bbt[i].sol));
+ p[1].classList.toggle("ok",IDS.every(i=>st.bbt[i].g>=2));
+ p[2].classList.toggle("ok",done[2]());
+}
+
+/* ---------- Étape 3 : papier pH ---------- */
+function pail3(){
+ return `<p class="zone-title">Flacons avec pipette compte-gouttes</p><div class="shelf">
+ ${IDS.map(i=>`<button type="button" class="obj" data-tool="pipette:${i}" aria-pressed="${sel==="pipette:"+i}"><i class="flacon pip" style="--c:${SOL[i].teinte}"></i>${SOL[i].court}<small>${sel==="pipette:"+i?"pipette chargée":"pipette"}</small></button>`).join("")}
+ <button type="button" class="obj" data-tool="bande" aria-pressed="${sel==="bande"}"><i class="roll"></i>Papier pH<small>${sel==="bande"?"bandelette neuve":"rouleau"}</small></button></div>
+ <p class="zone-title">Coupelles propres et sèches</p><div class="shelf">
+ ${IDS.map(i=>{const c=st.pap[i];return `<button type="button" class="obj" data-target="coupelle:${i}" aria-label="Coupelle ${SOL[i].court}${c.goutte?", une goutte":""}${c.bande?", bandelette posée":""}"><i class="coupelle">${c.goutte&&!c.bande?'<b class="goutte"></b>':""}${c.bande?`<b class="bande" style="--c:${SOL[i].papier}"></b>`:""}</i>${SOL[i].court}<small>${c.bande?"bandelette":c.goutte?"goutte":"propre"}</small></button>`;}).join("")}</div>`;
+}
+function act3(tool,target){
+ const [k,i]=target.split(":");if(k!=="coupelle")return;
+ const c=st.pap[i];
+ if(!tool){say("Prends d’abord une pipette ou une bandelette neuve.");return;}
+ if(tool.startsWith("pipette:")){
+  const s=tool.split(":")[1];
+  if(s!==i){say(`Cette coupelle est réservée au ${SOL[i].court.toLowerCase()}. Respecte les étiquettes pour ne pas mélanger les solutions.`,true);return;}
+  if(c.goutte){say("Il y a déjà une goutte : une seule suffit.");return;}
+  c.goutte=true;sel=null;say(`Goutte déposée dans la coupelle « ${SOL[i].court} ». Prends une bandelette neuve sur le rouleau.`);
+ }else if(tool==="bande"){
+  if(!c.goutte){say("Dépose d’abord une goutte de solution dans cette coupelle.",true);return;}
+  if(c.bande){say("Une bandelette est déjà utilisée ici. Une bandelette ne sert qu’une fois.",true);return;}
+  c.bande=true;sel=null;st.lecture=i;say(`La bandelette change de couleur. Compare-la au nuancier et touche la case la plus proche.`);
+ }else say("Cet objet ne sert pas ici.",true);
+}
+function renderNuancier(){
+ const avec=IDS.filter(i=>st.pap[i].bande);
+ if(!avec.length){$("nuancier").innerHTML=`<p>Pose une bandelette sur une goutte pour la comparer au nuancier.</p>`;return;}
+ if(!st.lecture||!st.pap[st.lecture].bande)st.lecture=avec[0];
+ const i=st.lecture,lu=st.rep.pap[i].ph;
+ $("nuancier").innerHTML=`<div class="controls">${avec.map(j=>`<button type="button" data-action="lecture:${j}" aria-pressed="${j===i}">Bandelette ${SOL[j].court}</button>`).join("")}</div>
+ <div class="compare"><span class="bigstrip" style="--c:${SOL[i].papier}" role="img" aria-label="Bandelette ${SOL[i].court}"></span><span>← compare à l’échelle :</span></div>
+ <div class="nuancier" role="group" aria-label="Nuancier pH 1 à 14">${NUANCIER.map(([c,n],k)=>`<button type="button" data-action="lire:${k+1}" style="background:${c}" aria-pressed="${lu===k+1}" aria-label="pH ${k+1}, ${n}">${k+1}</button>`).join("")}</div>`;
+}
+function buildTab3(){
+ $("tab-3").innerHTML=IDS.map(i=>`<tr><th>${SOL[i].court}</th><td id="pc-${i}">—</td><td id="pp-${i}">—</td>
+ <td><select data-field="pap-car:${i}" aria-label="Caractère ${SOL[i].court}"><option value="">—</option>${CAR.map(c=>`<option value="${c}">${cap(c)}</option>`).join("")}</select></td><td class="mark" id="mk3-${i}"></td></tr>`).join("");
+}
+function upd3(){
+ IDS.forEach(i=>{const r=st.rep.pap[i];$("pc-"+i).textContent=r.couleur||"—";$("pp-"+i).textContent=r.ph??"—";
+  document.querySelector(`[data-field="pap-car:${i}"]`).disabled=r.ph===null;
+  const v=papRow(i),m=$("mk3-"+i);
+  if(!v){m.textContent="";m.className="mark";return;}
+  if(!v.lu){m.className="mark ko";m.textContent="✗ Compare à nouveau la bandelette au nuancier.";return;}
+  if(v.car===null){m.className="mark";m.textContent="";return;}
+  m.className="mark "+(v.car?"ok":"ko");m.textContent=v.car?"✓":"✗ Compare ton pH lu à 7.";
+ });
+ const p=$("proto-3").children;
+ p[0].classList.toggle("ok",IDS.every(i=>st.pap[i].goutte));
+ p[1].classList.toggle("ok",IDS.every(i=>st.pap[i].bande));
+ p[2].classList.toggle("ok",done[3]());
+}
+
+/* ---------- Étape 4 : stylo pH ---------- */
+function ecran(){const s=st.sty;if(!s.on)return "";if(SOL[s.lieu]&&s.val!==null)return fmt(s.val);return "--.-";}
+function pail4(){
+ const s=st.sty;
+ const lieuTxt=s.lieu==="support"?"posé sur le support":s.lieu==="rincage"?"au-dessus du bécher de rinçage":"sonde dans : "+SOL[s.lieu].court;
+ return `<p class="zone-title">Matériel</p><div class="shelf">
+ <button type="button" class="obj" data-tool="stylo" aria-pressed="${sel==="stylo"}"><i class="pen ${s.cap?"cap":""}"><span class="screen ${s.on?"":"off"}" id="pen-screen">${ecran()}</span></i><span style="margin-top:${s.cap?20:10}px">Stylo pH</span><small>${lieuTxt}</small></button>
+ <button type="button" class="obj" data-tool="pissette" aria-pressed="${sel==="pissette"}"><i class="pissette"></i>Pissette<small>eau distillée</small></button>
+ <button type="button" class="obj" data-target="support"><i class="support"></i>Support<small>poser le stylo</small></button></div>
+ <p class="zone-title">Béchers</p><div class="shelf">
+ <button type="button" class="obj" data-target="rincage"><i class="becher ${s.lieu==="rincage"?"au-dessus":""}" style="--c:#eef8fb"></i>Rinçage<small>${s.egoutte?"égouttage…":s.lieu==="rincage"?"sonde au-dessus":"récupère l’eau"}</small></button>
+ ${IDS.map(i=>`<button type="button" class="obj" data-target="becher:${i}" aria-label="Bécher ${SOL[i].court}${s.lieu===i?", sonde plongée":""}"><i class="becher ${s.lieu===i?"sonde":""}" style="--c:${SOL[i].teinte}"></i>${SOL[i].court}<small>${st.rep.sty[i].ph!==null?"pH noté":""}</small></button>`).join("")}</div>`;
+}
+function stopMesure(){if(timer){clearInterval(timer);timer=null;}st.sty.stable=false;}
+function lancerMesure(i){
+ const s=st.sty;stopMesure();s.val=s.val===null?7:s.val;let calme=0;
+ timer=setInterval(()=>{
+  const d=SOL[i].ph-s.val;
+  s.val+=d*0.22+(Math.random()-.5)*Math.min(.12,Math.abs(d)*.3+.02);
+  if(Math.abs(d)<.05)calme++;else calme=0;
+  if(calme>=5){s.val=SOL[i].ph;s.stable=true;clearInterval(timer);timer=null;say(`Affichage stable. Note la valeur avec « Noter la valeur ».`);}
+  majEcran();
+ },160);
+}
+function majEcran(){
+ const s=st.sty,v=ecran();
+ const pe=$("pen-screen");if(pe)pe.textContent=v;
+ $("big-display").classList.toggle("off",!s.on);
+ $("big-val").textContent=s.on?v:"--.-";
+ $("big-stab").textContent=!s.on||!SOL[s.lieu]?"":s.stable?"✓ stable":"⏳ en cours";
+}
+function act4(tool,target){
+ const s=st.sty;
+ if(!tool){say("Prends d’abord le stylo pH ou la pissette (glisse-les vers leur destination).");return;}
+ if(tool==="stylo"){
+  if(target==="support"){stopMesure();s.lieu="support";sel=null;say("Stylo posé sur le support.");return;}
+  if(s.cap){say("Retire d’abord le capuchon de protection.",true);return;}
+  if(target==="rincage"){stopMesure();s.lieu="rincage";sel=null;say("Sonde au-dessus du bécher de rinçage. Prends la pissette d’eau distillée.");return;}
+  const i=target.split(":")[1];
+  if(!s.on){say("Allume d’abord le stylo pH.",true);return;}
+  if(s.egoutte){say("Laisse la sonde finir de s’égoutter.",true);return;}
+  if(s.lieu===i){say("La sonde est déjà dans ce bécher.");return;}
+  if(!s.propre){say(s.dernier?`La sonde porte encore du ${SOL[s.dernier].court.toLowerCase()} : rince-la avant, sinon tu contamines la solution.`:"Rince d’abord la sonde à l’eau distillée.",true);return;}
+  s.lieu=i;s.propre=false;s.dernier=i;sel=null;
+  say(`Seule la sonde plonge dans le ${SOL[i].court.toLowerCase()}. Attends un affichage stable.`);
+  lancerMesure(i);
+ }else if(tool==="pissette"){
+  if(target!=="rincage"){say("Rince la sonde au-dessus du bécher de rinçage, jamais dans les solutions.",true);return;}
+  if(s.lieu!=="rincage"){say("Place d’abord la sonde au-dessus du bécher de rinçage.",true);return;}
+  if(s.cap){say("Retire d’abord le capuchon.",true);return;}
+  sel=null;s.egoutte=true;say("Rinçage à l’eau distillée… la sonde s’égoutte.");
+  setTimeout(()=>{s.egoutte=false;s.propre=true;s.val=null;say("Sonde rincée et égouttée. Tu peux la plonger dans une solution.");render();},1500);
+ }
+}
+function action4(a){
+ const s=st.sty;
+ if(a==="cap"){
+  if(s.cap){s.cap=false;say(s.on?"Capuchon retiré.":"Capuchon retiré. Allume maintenant le stylo.");}
+  else{
+   if(SOL[s.lieu]){say("Sors d’abord la sonde du bécher.",true);return;}
+   if(!s.propre&&s.dernier){say("Rince la sonde avant de remettre le capuchon.",true);return;}
+   s.cap=true;stopMesure();s.lieu="support";say("Capuchon remis.");
+  }
+ }else if(a==="power"){
+  s.on=!s.on;
+  if(!s.on){stopMesure();say("Stylo éteint.");}
+  else{say(s.propre?"Stylo allumé.":"Stylo allumé. Rince la sonde au-dessus du bécher de rinçage avant la première mesure.");if(SOL[s.lieu])lancerMesure(s.lieu);}
+ }else if(a==="noter"){
+  if(!SOL[s.lieu]){say("Plonge d’abord la sonde dans une solution.",true);return;}
+  if(!s.on){say("Le stylo est éteint.",true);return;}
+  if(!s.stable){say("Attends que l’affichage soit stable avant de noter.",true);return;}
+  st.rep.sty[s.lieu].ph=s.val;
+  const reste=IDS.filter(i=>st.rep.sty[i].ph===null).length;
+  say(`pH = ${fmt(s.val)} noté pour : ${SOL[s.lieu].court}. ${reste?"Rince la sonde avant la solution suivante.":"Mesures terminées : rince la sonde, remets le capuchon et éteins le stylo."}`);
+ }
+}
+function buildTab4(){
+ $("tab-4").innerHTML=IDS.map(i=>`<tr><th>${SOL[i].court}</th><td id="sp-${i}">—</td>
+ <td><select data-field="sty-car:${i}" aria-label="Caractère ${SOL[i].court}"><option value="">—</option>${CAR.map(c=>`<option value="${c}">${cap(c)}</option>`).join("")}</select></td><td class="mark" id="mk4-${i}"></td></tr>`).join("");
+}
+function upd4(){
+ const s=st.sty;
+ IDS.forEach(i=>{const r=st.rep.sty[i];$("sp-"+i).textContent=r.ph===null?"—":fmt(r.ph);
+  document.querySelector(`[data-field="sty-car:${i}"]`).disabled=r.ph===null;
+  const v=styRow(i),m=$("mk4-"+i);
+  if(!v){m.textContent="";m.className="mark";return;}
+  m.className="mark "+(v.car?"ok":"ko");
+  m.textContent=!v.car?"✗ Compare la valeur à 7.":i==="eau"?"✓ Très proche de 7 : on la dit souvent neutre.":"✓";
+ });
+ $("btn-cap").textContent=s.cap?"Retirer le capuchon":"Remettre le capuchon";
+ $("btn-power").textContent=s.on?"Éteindre":"Allumer";
+ const p=$("proto-4").children;
+ p[0].classList.toggle("ok",s.on&&(s.propre||!!s.dernier));
+ p[1].classList.toggle("ok",IDS.some(i=>st.rep.sty[i].ph!==null));
+ p[2].classList.toggle("ok",IDS.every(i=>st.rep.sty[i].ph!==null)&&s.propre);
+ majEcran();
+}
+
+/* ---------- Étape 5 : bilan ---------- */
+function renderBilan(){
+ $("tab-bilan").innerHTML=IDS.map(i=>{
+  const b=st.rep.bbt[i],p=st.rep.pap[i],y=st.rep.sty[i];
+  const mesure=y.ph!==null?(y.ph<6.5?"acide":y.ph>7.5?"basique":"neutre"):b.car||"";
+  let concl="Mesures à terminer";
+  if(mesure&&st.conj[i])concl=st.conj[i]===mesure?"✓ Conjecture confirmée":`✗ À corriger : la solution est ${mesure}`;
+  return `<tr><th>${SOL[i].court}</th><td>${st.conj[i]?cap(st.conj[i]):"—"}</td><td>${b.couleur?b.couleur+(b.car?" · "+b.car:""):"—"}</td><td>${p.ph!==null?"pH ≈ "+p.ph:"—"}</td><td>${y.ph!==null?"pH = "+fmt(y.ph):"—"}</td><td>${concl}</td></tr>`;
+ }).join("");
+ const s=st.sty;
+ const items=[["Sonde du stylo rincée",s.propre||!s.dernier],["Capuchon remis",s.cap],["Stylo éteint",!s.on],["Solutions éliminées selon les consignes",st.elimine]];
+ $("rangement").innerHTML=items.map(([t,ok])=>`<li class="${ok?"ok":""}">${t}${ok?"":" — à faire"}</li>`).join("");
+ document.querySelector('[data-action="eliminer"]').setAttribute("aria-pressed",String(st.elimine));
+ say(items.every(x=>x[1])?"Poste rangé. Tu peux retirer ta blouse et tes lunettes en fin de séance.":"Range ton poste : retourne à l’étape Stylo pH si besoin.");
+}
+
+/* ---------- Rendu global ---------- */
+function render(){
+ renderStepper();
+ if(st.step===0){drawEleve();renderQuiz();}
+ if(st.step===2){$("pail-2").innerHTML=pail2();upd2();}
+ if(st.step===3){$("pail-3").innerHTML=pail3();renderNuancier();upd3();}
+ if(st.step===4){$("pail-4").innerHTML=pail4();upd4();}
+ if(st.step===5)renderBilan();
+}
+function act(tool,target){
+ if(st.step===2)act2(tool,target);else if(st.step===3)act3(tool,target);else if(st.step===4)act4(tool,target);
+}
+function onSelect(){
+ const m={"bbt":"Flacon de BBT en main : touche un tube rempli.","bande":"Bandelette neuve découpée : pose-la sur une goutte.","stylo":"Stylo pH en main : touche sa destination.","pissette":"Pissette en main : rince la sonde au-dessus du bécher de rinçage."};
+ if(!sel)return;
+ if(m[sel])say(m[sel]);
+ else if(sel.startsWith("flacon:"))say(`Flacon de ${SOL[sel.split(":")[1]].court.toLowerCase()} en main : touche le tube qui porte son nom.`);
+ else if(sel.startsWith("pipette:"))say(`Pipette chargée de ${SOL[sel.split(":")[1]].court.toLowerCase()} : touche la coupelle qui porte son nom.`);
+}
+function doAction(a){
+ const [k,x,y]=a.split(":");
+ if(k==="go")go(+x);
+ else if(k==="epi"){st.epi[x]=!st.epi[x];
+  if(!Object.values(st.epi).every(Boolean))say("Continue de t’équiper.");
+  else say(secuOK()?"Tu es équipé et les règles sont comprises : passe à la conjecture.":"Bien équipé ! Réponds maintenant aux questions.");}
+ else if(k==="quiz"){st.quiz[+x]=y==="1";
+  if(secuOK())say("Sécurité validée : passe à l’étape Conjecture.");
+  else if(st.quiz.every(r=>r!==null)&&!Object.values(st.epi).every(Boolean))say("Il te manque encore un équipement.",true);
+  else say(st.quiz[+x]===QUIZ[+x][1]?"Bonne réponse.":"Ce n’est pas la bonne réponse : relis le document 4.",st.quiz[+x]!==QUIZ[+x][1]);}
+ else if(k==="reset-bbt"){IDS.forEach(i=>st.bbt[i]={sol:false,g:0});sel=null;say("Tubes vidés et rincés.");}
+ else if(k==="reset-pap"){IDS.forEach(i=>st.pap[i]={goutte:false,bande:false});st.lecture=null;sel=null;say("Coupelles nettoyées et séchées. Les bandelettes usagées sont jetées.");}
+ else if(k==="lecture")st.lecture=x;
+ else if(k==="lire"){const i=st.lecture,v=+x;st.rep.pap[i].ph=v;st.rep.pap[i].couleur=NUANCIER[v-1][1];
+  say(Math.abs(v-SOL[i].ph)<=1?`Lecture enregistrée : pH ≈ ${v}. Indique le caractère dans le tableau.`:`Regarde bien : la bandelette ne correspond pas vraiment à la case ${v}.`,Math.abs(v-SOL[i].ph)>1);}
+ else if(["cap","power","noter"].includes(k))action4(k);
+ else if(k==="eliminer")st.elimine=!st.elimine;
+ else if(k==="print"){window.print();return;}
+ render();
+}
+
+/* ---------- Événements ---------- */
+let suppressUntil=0;
+document.addEventListener("click",e=>{
+ if(Date.now()<suppressUntil)return;
+ const a=e.target.closest("[data-action]");if(a&&!a.disabled){doAction(a.dataset.action);return;}
+ const t=e.target.closest("[data-tool]");if(t){sel=sel===t.dataset.tool?null:t.dataset.tool;onSelect();render();return;}
+ const g=e.target.closest("[data-target]");if(g){act(sel,g.dataset.target);render();}
+});
+document.addEventListener("change",e=>{
+ const f=e.target.dataset.field;if(!f)return;
+ const [k,i]=f.split(":"),v=e.target.value;
+ if(k==="conj"){st.conj[i]=v;say(conjOK()?"Conjecture enregistrée. Passe aux mesures avec le BBT.":"Complète les trois solutions.");}
+ else if(k==="bbt-couleur")st.rep.bbt[i].couleur=v;
+ else if(k==="bbt-car")st.rep.bbt[i].car=v;
+ else if(k==="pap-car")st.rep.pap[i].car=v;
+ else if(k==="sty-car")st.rep.sty[i].car=v;
+ render();
+});
+/* Glisser-déposer (souris, stylet, doigt) */
+let drag=null;
+function clearMarks(){document.querySelectorAll(".drop-ready,.drop-hover").forEach(el=>el.classList.remove("drop-ready","drop-hover"));}
+document.addEventListener("pointerdown",e=>{
+ const t=e.target.closest("[data-tool]");if(!t||e.button!==0)return;
+ drag={tool:t.dataset.tool,el:t,x:e.clientX,y:e.clientY,id:e.pointerId,ghost:null};
+});
+document.addEventListener("pointermove",e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ if(!drag.ghost){
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+  drag.ghost=document.createElement("span");drag.ghost.className="ghost";drag.ghost.setAttribute("aria-hidden","true");
+  const ic=drag.el.querySelector("i");if(ic)drag.ghost.append(ic.cloneNode(true));
+  document.body.append(drag.ghost);
+  document.querySelectorAll(".step:not([hidden]) [data-target]").forEach(el=>el.classList.add("drop-ready"));
+ }
+ drag.ghost.style.left=e.clientX+"px";drag.ghost.style.top=e.clientY+"px";
+ document.querySelectorAll(".drop-hover").forEach(el=>el.classList.remove("drop-hover"));
+ document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-target]")?.classList.add("drop-hover");
+});
+function endDrag(e,cancel){
+ if(!drag||e.pointerId!==drag.id)return;
+ const d=drag;drag=null;if(!d.ghost)return;
+ d.ghost.remove();clearMarks();suppressUntil=Date.now()+350;
+ if(cancel)return;
+ const el=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-target]");
+ if(el){sel=d.tool;act(d.tool,el.dataset.target);}else say("Dépose l’objet sur un récipient.");
+ render();
+}
+document.addEventListener("pointerup",e=>endDrag(e,false));
+document.addEventListener("pointercancel",e=>endDrag(e,true));
+
+buildConj();buildTab2();buildTab3();buildTab4();
+go(0);
 </script>
 </body></html>
