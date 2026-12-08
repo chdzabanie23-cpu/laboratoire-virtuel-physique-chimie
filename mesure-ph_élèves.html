@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesurer le pH · 2ASSP1</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f3f6f5;--card:#fff;--ink:#10241f;--muted:#5d716b;--line:#e2e9e6;--accent:#0f766e;--accent2:#14b8a6;--soft:#e8f5f2;--warn:#b45309;--warnsoft:#fff6e9;
+ --shadow:0 1px 2px rgba(16,36,31,.05),0 12px 32px -14px rgba(16,36,31,.22);font:16px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+body{margin:0}main{max-width:1120px;margin:auto;padding:28px 16px 56px}
+header .meta{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0}
+h1{font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.035em;line-height:1.05;margin:6px 0 6px}
+header p{margin:0;color:var(--muted)}
+h2{font-size:1.2rem;letter-spacing:-.01em;margin:0}h3{font-size:.95rem;margin:16px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow);margin:14px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid2>.card{margin:0}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+button,select{font:inherit;font-size:.92rem;min-height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 14px;transition:background .15s,border-color .15s,box-shadow .15s}
+button{cursor:pointer;font-weight:600}button:hover:not(:disabled){border-color:#b9cdc7;background:#fafcfb}
+button:disabled{opacity:.45;cursor:not-allowed}
+button[aria-pressed=true],button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover:not(:disabled){background:#0b5f59}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+[hidden]{display:none!important}
+
+/* Étapes */
+.stepper{display:flex;gap:0;margin:22px 0 6px;overflow-x:auto;padding:4px 2px}
+.stepper button{flex:1;min-width:104px;display:flex;flex-direction:column;align-items:center;gap:6px;border:none;background:none;padding:4px;position:relative;font-size:.82rem;color:var(--muted);font-weight:600}
+.stepper button:before{content:"";position:absolute;top:19px;left:-50%;width:100%;height:2px;background:var(--line);z-index:0}
+.stepper button:first-child:before{display:none}
+.stepper button.done:before,.stepper button.done+button:before{background:var(--accent2)}
+.stepper .num{position:relative;z-index:1;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--line);font-weight:700;color:var(--muted);transition:all .25s}
+.stepper .done .num{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.stepper button[aria-current=step]{color:var(--ink)}
+.stepper button[aria-current=step] .num{border-color:var(--accent);background:var(--accent);color:#fff;box-shadow:0 0 0 5px var(--soft)}
+.stepper button:hover:not(:disabled){background:none}
+
+/* Scènes */
+.scene-card{padding:16px 16px 14px}
+.scene-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:2px 4px 10px}
+.doc{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--soft);padding:3px 9px;border-radius:99px;margin-bottom:6px}
+.scene-head p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.ghost-btn{background:transparent;color:var(--muted)}
+svg.scene{display:block;width:100%;height:auto;border-radius:16px;user-select:none;-webkit-user-select:none}
+.scene [data-obj]{cursor:grab;touch-action:none}.scene.dragging,.scene.dragging *{cursor:grabbing!important}
+.scene [data-obj]:focus{outline:none}.scene [data-obj]:focus-visible{filter:drop-shadow(0 0 6px #f59e0b)}
+.scene .lifted{filter:drop-shadow(0 14px 12px rgba(16,36,31,.22))}
+.tgt{fill:transparent;stroke:transparent;stroke-width:2;transition:fill .2s,stroke .2s;pointer-events:none}
+.tgt.on{fill:rgba(20,184,166,.05);stroke:rgba(20,184,166,.55);stroke-dasharray:7 7}
+.tgt.hover{fill:rgba(20,184,166,.14);stroke:#14b8a6;stroke-dasharray:none}
+.tgt:focus{outline:none}.tgt:focus-visible{stroke:#f59e0b;stroke-width:3}
+.hint{fill:none;stroke:#14b8a6;stroke-width:2.5;transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{opacity:.85;transform:scale(.65)}100%{opacity:0;transform:scale(1.25)}}
+.lbl{font:600 12.5px "Inter",system-ui,sans-serif;fill:#5d716b;text-anchor:middle}
+.callout text{font:600 12px "Inter",system-ui,sans-serif;fill:#0f4f49}
+
+.msg{display:flex;gap:10px;align-items:flex-start;min-height:2.8em;margin:12px 4px 0;padding:10px 14px;background:var(--soft);border-radius:14px;color:#0f3f3a;font-size:.93rem}
+.msg:before{content:"→";font-weight:800;color:var(--accent)}
+.msg.warn{background:var(--warnsoft);color:#6b3a07}.msg.warn:before{content:"!";color:var(--warn)}
+.proto{list-style:none;padding:0;margin:0;counter-reset:p}
+.proto li{counter-increment:p;position:relative;padding:8px 0 8px 40px;border-bottom:1px solid var(--line);font-size:.93rem}
+.proto li:last-child{border-bottom:none}
+.proto li:before{content:counter(p);position:absolute;left:0;top:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--accent);font-weight:700;font-size:.8rem;transition:all .3s}
+.proto li.ok:before{content:"✓";background:var(--accent2);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:#f6f8f7;border:1px solid var(--line);font-size:.82rem;font-weight:600}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block}
+.nuancier{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin:10px 0}
+.nuancier button{min-height:40px;padding:0;border-radius:8px;color:#10241f;font-weight:700;font-size:.8rem;border:2px solid transparent}
+.nuancier button[aria-pressed=true]{border-color:var(--ink);transform:translateY(-3px);box-shadow:0 6px 12px -6px rgba(0,0,0,.35);color:#10241f}
+.compare{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+.bigstrip{width:130px;height:22px;border-radius:4px;border:1px solid #c2b98f;background:linear-gradient(90deg,#fff6d8 0 42%,var(--c) 42%)}
+.lcd-mirror{margin-left:auto;display:flex;align-items:baseline;gap:8px;font:700 1.7rem ui-monospace,"SF Mono",monospace;background:#cdeaa8;color:#183b20;border-radius:12px;padding:4px 14px;border:3px solid #24313a;transition:background .3s}
+.lcd-mirror.off{background:#7f8c87;color:#66726d}.lcd-mirror small{font:600 .75rem system-ui}
+
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:9px 10px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}
+tbody tr:last-child>*{border-bottom:none}thead th{background:#f6f9f8;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td select{min-height:34px;padding:4px 8px;border-radius:10px}
+.mark{font-weight:600;font-size:.82rem}.mark.ok{color:#0f766e}.mark.ko{color:#b45309}
+
+.secu{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start}
+@media(max-width:640px){.secu{grid-template-columns:1fr}}
+.quiz{list-style:none;padding:0;margin:0}.quiz li{padding:10px 0;border-bottom:1px solid var(--line)}.quiz li:last-child{border:none}
+.quiz .controls{margin:6px 0 0}
+
+#fiche h2{margin-bottom:8px}
+@media print{
+ body,:root{background:#fff}main{padding:0;max-width:none}
+ main>*:not(#fiche){display:none!important}
+ #fiche{display:block!important;border:none;margin:0;padding:0;box-shadow:none}#fiche .noprint{display:none}
+ .table-wrap{border:none}th,td{border:1px solid #999}td{height:2.4em}
+}
+</style>
+</head>
+<body><main>
+<header>
+ <p class="meta">Physique-chimie · 2ASSP1 · Séquence 2</p>
+ <h1>Mesurer le pH</h1>
+ <p>Jus de citron, eau du robinet, solution de bicarbonate : acide, neutre ou basique ?</p>
+</header>
+
+<nav class="stepper" id="stepper" aria-label="Étapes du TP"></nav>
+
+
+
+<!-- 2 · BBT -->
+<section class="step" id="step-2">
+ <div class="card scene-card">
+  <div class="scene-head"><div><span class="doc">Document 1</span><h2>Le bleu de bromothymol (BBT)</h2><p>Fais glisser un flacon jusqu’à un tube, ou touche le flacon puis le tube.</p></div>
+   <button type="button" class="ghost-btn" data-action="reset-bbt">↺ Vider les tubes</button></div>
+  <svg id="sc-2" aria-label="Paillasse : flacons, BBT et tubes à essai"></svg>
+  <p class="msg" id="msg-2" role="status">Verse un peu de chaque solution dans le tube qui porte son nom.</p>
+ </div>
+ <div class="grid2">
+  <div class="card"><h3 style="margin-top:0">Protocole</h3>
+   <ol class="proto" id="proto-2">
+    <li><strong>Verser</strong> un peu de solution dans chaque tube.</li>
+    <li><strong>Ajouter</strong> quelques gouttes de BBT dans chaque tube avec le flacon compte-gouttes.</li>
+    <li><strong>Observer</strong> et <strong>noter</strong> la couleur obtenue.</li>
+   </ol>
+   <div class="chips"><span class="chip"><i style="--c:#e8c43a"></i>Jaune · acide (pH &lt; 6)</span><span class="chip"><i style="--c:#5db37c"></i>Vert · zone de virage</span><span class="chip"><i style="--c:#3f7fd0"></i>Bleu · basique (pH &gt; 7,6)</span></div>
+  </div>
+  <div class="card"><h3 style="margin-top:0">2 · Mes résultats avec le BBT</h3>
+   <div class="table-wrap"><table><thead><tr><th>Solution</th><th>Couleur</th><th>Caractère</th><th></th></tr></thead><tbody id="tab-2"></tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 · Papier pH -->
+<section class="step" id="step-3" hidden>
+ <div class="card scene-card">
+  <div class="scene-head"><div><span class="doc">Document 2</span><h2>Le papier pH</h2><p>Prends une pipette pour déposer une goutte, puis tire une bandelette neuve du rouleau.</p></div>
+   <button type="button" class="ghost-btn" data-action="reset-pap">↺ Nettoyer les coupelles</button></div>
+  <svg id="sc-3" aria-label="Paillasse : flacons avec pipettes, rouleau de papier pH et coupelles"></svg>
+  <p class="msg" id="msg-3" role="status">Dépose une goutte de chaque solution dans la coupelle qui porte son nom.</p>
+ </div>
+ <div class="grid2">
+  <div class="card"><h3 style="margin-top:0">Protocole</h3>
+   <ol class="proto" id="proto-3">
+    <li><strong>Déposer</strong> une goutte de solution dans une coupelle propre et sèche.</li>
+    <li><strong>Mettre</strong> une bandelette neuve en contact avec la goutte.</li>
+    <li><strong>Comparer</strong> la couleur au nuancier et <strong>relever</strong> la valeur correspondante.</li>
+   </ol>
+   <h3>Nuancier</h3><div id="nuancier"></div>
+  </div>
+  <div class="card"><h3 style="margin-top:0">2 · Mes résultats avec le papier pH</h3>
+   <div class="table-wrap"><table><thead><tr><th>Solution</th><th>Couleur</th><th>pH lu</th><th>Caractère</th><th></th></tr></thead><tbody id="tab-3"></tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 · Stylo pH -->
+<section class="step" id="step-4" hidden>
+ <div class="card scene-card">
+  <div class="scene-head"><div><span class="doc">Document 3</span><h2>Le stylo pH</h2><p>Le stylo est étalonné. Fais-le glisser vers un bécher ; touche son bouton pour l’allumer.</p></div></div>
+  <svg id="sc-4" aria-label="Paillasse : stylo pH, pissette, bécher de rinçage et béchers de solutions"></svg>
+  <div class="controls" style="margin:12px 4px 0">
+   <button type="button" data-action="cap" id="btn-cap">Retirer le capuchon</button>
+   <button type="button" data-action="power" id="btn-power">Allumer</button>
+   <button type="button" class="primary" data-action="noter">Noter la valeur</button>
+   <div class="lcd-mirror off" id="lcd-mirror" aria-live="off"><small>pH</small><span id="big-val">--.-</span><small id="big-stab"></small></div>
+  </div>
+  <p class="msg" id="msg-4" role="status">Retire le capuchon de protection, puis allume le stylo.</p>
+ </div>
+ <div class="grid2">
+  <div class="card"><h3 style="margin-top:0">Protocole</h3>
+   <ol class="proto" id="proto-4">
+    <li><strong>Allumer</strong> le stylo pH. <strong>Rincer</strong> la sonde à l’eau distillée et la <strong>laisser</strong> s’égoutter.</li>
+    <li><strong>Plonger</strong> seulement la sonde dans la solution. <strong>Attendre</strong> un affichage stable et <strong>noter</strong> le pH.</li>
+    <li><strong>Rincer</strong> la sonde entre les mesures et à la fin. <strong>Recommencer</strong> pour les deux autres solutions.</li>
+   </ol>
+  </div>
+  <div class="card"><h3 style="margin-top:0">3 · Mes résultats avec le stylo pH</h3>
+   <div class="table-wrap"><table><thead><tr><th>Solution</th><th>pH mesuré</th><th>Caractère</th><th></th></tr></thead><tbody id="tab-4"></tbody></table></div>
+  </div>
+ </div>
+</section>
+
+
+<!-- Fiche élève imprimable -->
+<section class="card" id="fiche">
+ <div class="controls noprint" style="justify-content:space-between;margin-top:0"><h2>Fiche élève · Mesures au laboratoire</h2><button type="button" data-action="print">Imprimer la fiche</button></div>
+ <p>Classe 2ASSP1 · Nom : _____________________________ · Date : ______________</p>
+ <p><strong>1 – Avant les mesures, conjecturer</strong> le caractère acide, neutre ou basique de chaque solution.<br>
+ Jus de citron : ……………… &nbsp; Eau du robinet : ……………… &nbsp; Solution de bicarbonate : ………………</p>
+ <p><strong>2 – Réaliser</strong> le protocole expérimental des documents 1 et 2.</p>
+ <div class="table-wrap"><table><thead><tr><th>BBT · Solution</th><th>Couleur</th><th>Caractère</th></tr></thead>
+ <tbody><tr><th>Jus de citron</th><td></td><td></td></tr><tr><th>Eau du robinet</th><td></td><td></td></tr><tr><th>Bicarbonate</th><td></td><td></td></tr></tbody></table></div>
+ <br>
+ <div class="table-wrap"><table><thead><tr><th>Papier pH · Solution</th><th>Couleur</th><th>pH lu</th><th>Caractère</th></tr></thead>
+ <tbody><tr><th>Jus de citron</th><td></td><td></td><td></td></tr><tr><th>Eau du robinet</th><td></td><td></td><td></td></tr><tr><th>Bicarbonate</th><td></td><td></td><td></td></tr></tbody></table></div>
+ <p><strong>3 – Réaliser</strong> le protocole expérimental du document 3.</p>
+ <div class="table-wrap"><table><thead><tr><th>Solution</th><th>Jus de citron</th><th>Eau du robinet</th><th>Bicarbonate</th></tr></thead>
+ <tbody><tr><th>Mesure du pH avec le pH-mètre</th><td></td><td></td><td></td></tr></tbody></table></div>
+ <p><strong>4 – Conclure.</strong> Ta conjecture était-elle juste ? Quelle méthode choisirais-tu pour un contrôle rapide ? Pour une valeur précise ? Justifie.</p>
+ <p>________________________________________________________________________________</p>
+ <p>________________________________________________________________________________</p>
+</section>
+
+</main>
+
+<script>
+"use strict";
+/* =================== Données =================== */
+const $=id=>document.getElementById(id);
+const IDS=["citron","eau","bicarb"];
+const SOL={
+ citron:{nom:"Jus de citron",court:"Citron",etq:"Citron",le:"le jus de citron",du:"du jus de citron",au:"au jus de citron",ph:2.6,teinte:"#f3d87c",bbt:"#e8c43a",bbtNom:"Jaune",papier:"#f2763b"},
+ eau:{nom:"Eau du robinet",court:"Eau du robinet",etq:"Eau",le:"l’eau du robinet",du:"de l’eau du robinet",au:"à l’eau du robinet",ph:7.2,teinte:"#d6ebf3",bbt:"#5db37c",bbtNom:"Vert",papier:"#8cc84b"},
+ bicarb:{nom:"Solution de bicarbonate",court:"Bicarbonate",etq:"Bicarb.",le:"la solution de bicarbonate",du:"de la solution de bicarbonate",au:"à la solution de bicarbonate",ph:8.3,teinte:"#e1eef1",bbt:"#3f7fd0",bbtNom:"Bleu",papier:"#4fb26a"}
+};
+const NUANCIER=[["#e8303a","rouge"],["#ee5a3a","rouge-orangé"],["#f5893b","orange"],["#f8b33a","orange-jaune"],["#f4d63c","jaune"],["#c9d83f","jaune-vert"],["#8cc84b","vert clair"],["#4fb26a","vert"],["#2f9e8f","vert-bleu"],["#2f7fb8","bleu"],["#3a5aa8","bleu foncé"],["#4a3f97","indigo"],["#5a2f86","violet"],["#4a2470","violet foncé"]];
+const STEPS=["Sécurité","Conjecture","BBT","Papier pH","Stylo pH","Bilan"];
+const QUIZ=[
+ ["Je peux goûter le jus de citron puisqu’il est alimentaire.",false,"Au laboratoire, on ne goûte jamais une solution, même alimentaire."],
+ ["Je prélève les solutions avec une pipette compte-gouttes, jamais à la bouche.",true,"Exact : on ne pipette jamais à la bouche."],
+ ["En cas de projection dans l’œil, j’attends la fin du TP pour en parler.",false,"Non : on rince immédiatement à grande eau et on prévient l’enseignant."],
+ ["Je vide les solutions là où l’enseignant l’indique, pas forcément dans l’évier.",true,"Exact : on élimine les solutions selon les consignes de l’enseignant."]
+];
+const CAR=["acide","neutre","basique"];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fmt=v=>v.toFixed(1).replace(".",",");
+
+const st={
+ step:0,
+ epi:{blouse:false,lunettes:false,cheveux:false},quiz:[null,null,null,null],
+ conj:{citron:"",eau:"",bicarb:""},
+ bbt:Object.fromEntries(IDS.map(i=>[i,{sol:false,g:0}])),
+ pap:Object.fromEntries(IDS.map(i=>[i,{goutte:false,bande:false}])),lecture:null,
+ sty:{cap:true,on:false,lieu:"support",propre:false,dernier:null,val:null,stable:false,egoutte:false,enAir:false},
+ rep:{
+  bbt:Object.fromEntries(IDS.map(i=>[i,{couleur:"",car:""}])),
+  pap:Object.fromEntries(IDS.map(i=>[i,{ph:null,couleur:"",car:""}])),
+  sty:Object.fromEntries(IDS.map(i=>[i,{ph:null,car:""}]))
+ },
+ elimine:false
+};
+let timer=null;
+function say(text,warn=false){const m=$("msg-"+st.step);if(!m)return;m.textContent=text;m.classList.toggle("warn",warn);}
+
+/* =================== Moteur d’animation =================== */
+const NS="http://www.w3.org/2000/svg";
+function el(tag,a={},parent){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(parent)parent.append(e);return e;}
+let uid=0;const nid=p=>p+"-"+(++uid);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const easeOut=t=>1-Math.pow(1-t,3);
+const easeBack=t=>1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function tween(dur,fn,e=ease){if(reduce)dur=Math.min(dur,120);return new Promise(r=>{const t0=performance.now();function f(now){const t=Math.min(1,(now-t0)/dur);fn(e(t));if(t<1)requestAnimationFrame(f);else r();}requestAnimationFrame(f);});}
+const hex=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
+const css=a=>`rgb(${a.map(v=>Math.round(v)).join(",")})`;
+const mixA=(a,b,t)=>a.map((v,k)=>lerp(v,b[k],t));
+const GLASS="rgba(255,255,255,.28)",GSTROKE="#91aaa4";
+
+class Obj{
+ constructor(g,x,y,r=0){this.g=g;this.x=x;this.y=y;this.r=r;this.rest={x,y};this.apply();}
+ apply(){this.g.setAttribute("transform",`translate(${this.x.toFixed(2)} ${this.y.toFixed(2)}) rotate(${this.r.toFixed(2)})`);if(this.liqRot)this.liqRot.setAttribute("transform",`rotate(${(-this.r).toFixed(2)})`);}
+ to(x,y,o={}){const x0=this.x,y0=this.y,r0=this.r,r=o.r??0,d=Math.hypot(x-x0,y-y0);
+  const dur=o.dur??Math.min(950,280+d*1.25+Math.abs(r-r0)*1.5),lift=o.lift??(d>80?Math.min(70,d*.22):0);
+  return tween(dur,t=>{this.x=lerp(x0,x,t);this.y=lerp(y0,y,t)-Math.sin(Math.PI*t)*lift;this.r=lerp(r0,r,t);this.apply();},o.ease||ease);}
+ back(o={}){return this.to(this.rest.x,this.rest.y,o);}
+ shake(){const x0=this.x;return tween(480,t=>{this.x=x0+Math.sin(t*Math.PI*6)*7*(1-t);this.apply();},t=>t);}
+}
+function fallDrop(layer,x,y0,y1,color,r=4){
+ const d=el("path",{d:`M0,${-r*1.5} C${r*.9},${-r*.3} ${r},${r*.6} 0,${r} C${-r},${r*.6} ${-r*.9},${-r*.3} 0,${-r*1.5}Z`,fill:color,stroke:"rgba(0,0,0,.12)","stroke-width":.6,transform:`translate(${x} ${y0})`},layer);
+ return tween(Math.max(160,Math.sqrt(Math.max(1,y1-y0))*30),t=>d.setAttribute("transform",`translate(${x} ${lerp(y0,y1,t)})`),t=>t*t).then(()=>d.remove());
+}
+function ripple(layer,x,y,w=16,color="#fff"){
+ const e=el("ellipse",{cx:x,cy:y,rx:2,ry:1,fill:"none",stroke:color,"stroke-width":1.6,opacity:.9},layer);
+ tween(600,t=>{e.setAttribute("rx",2+w*t);e.setAttribute("ry",1+w*.22*t);e.setAttribute("opacity",.9*(1-t));},easeOut).then(()=>e.remove());
+}
+
+/* =================== Scène générique =================== */
+class Scene{
+ constructor(svg,top=0,h=460){
+  this.svg=svg;svg.setAttribute("viewBox",`0 ${top} 960 ${h-top}`);svg.classList.add("scene");svg.setAttribute("role","group");
+  this.reg={};this.targets={};this.busy=false;this.sel=null;this.drag=null;this.down=null;
+  this.defs=el("defs",{},svg);
+  const w=el("linearGradient",{id:nid("w"),x1:0,y1:0,x2:0,y2:1},this.defs);el("stop",{offset:0,"stop-color":"#fbfdfc"},w);el("stop",{offset:1,"stop-color":"#edf3f1"},w);
+  const b=el("linearGradient",{id:nid("b"),x1:0,y1:0,x2:0,y2:1},this.defs);el("stop",{offset:0,"stop-color":"#e2eae7"},b);el("stop",{offset:1,"stop-color":"#d3ddd9"},b);
+  el("rect",{x:0,y:0,width:960,height:410,fill:`url(#${w.id})`},svg);
+  el("rect",{x:0,y:410,width:960,height:h-410,fill:`url(#${b.id})`},svg);
+  el("rect",{x:0,y:410,width:960,height:1.5,fill:"#fff",opacity:.9},svg);
+  this.lTgt=el("g",{},svg);this.lBack=el("g",{},svg);this.lMid=el("g",{},svg);this.lFront=el("g",{},svg);this.lTop=el("g",{},svg);
+  this.lFx=el("g",{"pointer-events":"none"},svg);this.lHint=el("g",{"pointer-events":"none"},svg);
+  svg.addEventListener("pointerdown",e=>this.onDown(e));
+  addEventListener("pointermove",e=>this.onMove(e));
+  addEventListener("pointerup",e=>this.onUp(e,false));
+  addEventListener("pointercancel",e=>this.onUp(e,true));
+ }
+ label(x,y,t){el("text",{x,y,class:"lbl"},this.lBack).textContent=t;}
+ pt(e){const m=this.svg.getScreenCTM();if(!m)return {x:0,y:0};const p=this.svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(m.inverse());}
+ target(id,r,label){const e=el("rect",{x:r[0],y:r[1],width:r[2],height:r[3],rx:16,class:"tgt",tabindex:0,role:"button","aria-label":label},this.lTgt);
+  this.targets[id]={id,x:r[0],y:r[1],w:r[2],h:r[3],el:e};
+  e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();this.keyTarget(id);}});}
+ add(id,obj,label,opt={}){obj.g.dataset.obj=id;obj.g.setAttribute("tabindex",0);obj.g.setAttribute("role","button");obj.g.setAttribute("aria-label",label);
+  this.reg[id]={id,obj,...opt};
+  obj.g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();this.keyObj(id);}});}
+ valid(){return true;}
+ targetAt(p,tool){for(const t of Object.values(this.targets)){if(tool&&!this.valid(tool,t.id))continue;if(p.x>=t.x&&p.x<=t.x+t.w&&p.y>=t.y&&p.y<=t.y+t.h)return t;}return null;}
+ showTargets(tool){for(const t of Object.values(this.targets)){t.el.classList.toggle("on",!!tool&&this.valid(tool,t.id));t.el.classList.remove("hover");}}
+ raise(o){this.lTop.append(o.g);o.g.classList.add("lifted");}
+ lower(o){(o.layer||this.lMid).append(o.g);o.g.classList.remove("lifted");}
+ onDown(e){
+  if(this.busy||e.button>0||this.down)return;
+  const g=e.target.closest("[data-obj]");const reg=g&&this.reg[g.dataset.obj];
+  this.down={id:e.pointerId,p:this.pt(e),reg:reg&&(!reg.can||reg.can())?reg:null,power:!!e.target.closest("[data-power]"),moved:false};
+ }
+ onMove(e){
+  const d=this.down;if(!d||e.pointerId!==d.id)return;const p=this.pt(e);
+  if(!d.moved){if(Math.hypot(p.x-d.p.x,p.y-d.p.y)<6||!d.reg||d.reg.click)return;d.moved=true;this.startDrag(d.reg,p);if(!this.drag)return;}
+  if(!this.drag)return;
+  const dr=this.drag,o=dr.obj;o.x=p.x+dr.dx;o.y=p.y+dr.dy;
+  if(dr.reg.tilt!==false){const v=Math.max(-14,Math.min(14,(p.x-dr.lx)*1.2));o.r=o.r*.82+v*.18;}
+  dr.lx=p.x;o.apply();
+  const t=this.targetAt(p,dr.reg.id);for(const x of Object.values(this.targets))x.el.classList.toggle("hover",x===t);
+ }
+ startDrag(reg,p){
+  if(this.sel&&this.sel!==reg){this.deselect();this.down=null;return;}
+  let o;if(this.sel===reg){o=reg.active;this.sel=null;}else{o=reg.spawn?reg.spawn():reg.obj;reg.pick&&reg.pick(o,"drag");}
+  reg.active=o;this.raise(o);
+  this.drag={reg,obj:o,dx:o.x-p.x,dy:o.y-p.y,lx:p.x};this.svg.classList.add("dragging");this.showTargets(reg.id);this.hints(true);
+ }
+ onUp(e,cancel){
+  const d=this.down;if(!d||e.pointerId!==d.id)return;this.down=null;const p=this.pt(e);
+  if(this.drag){const dr=this.drag;this.drag=null;this.svg.classList.remove("dragging");this.showTargets(null);
+   this.run(dr.reg,dr.obj,cancel?null:this.targetAt(p,dr.reg.id));return;}
+  if(cancel||this.busy)return;
+  if(d.power&&this.onPower){this.deselect();this.exec(()=>this.onPower());return;}
+  const t=this.sel?this.targetAt(p,this.sel.id):null;
+  if(this.sel&&t){const r=this.sel;this.sel=null;this.showTargets(null);this.run(r,r.active,t);return;}
+  if(d.reg){if(d.reg.click){this.deselect();this.exec(()=>d.reg.click());return;}
+   if(this.sel){this.deselect();return;}this.select(d.reg);return;}
+  if(this.sel){this.deselect();return;}
+  const t0=this.targetAt(p,null);if(t0&&this.onTargetClick)this.onTargetClick(t0.id);
+ }
+ async select(reg){
+  this.busy=true;const o=reg.spawn?reg.spawn():reg.obj;reg.active=o;this.raise(o);this.sel=reg;this.showTargets(reg.id);this.hints(true);
+  try{if(reg.pick)await reg.pick(o,"select");else await o.to(o.x,o.y-16,{dur:220,lift:0,r:0});}finally{this.busy=false;}
+ }
+ deselect(){if(!this.sel)return;const r=this.sel;this.sel=null;this.showTargets(null);this.run(r,r.active,null);}
+ async run(reg,obj,t){
+  this.busy=true;this.hints(true);
+  try{await this.handle(reg.id,obj,t?t.id:null);}catch(err){console.error(err);}
+  finally{this.busy=false;obj.g.classList.remove("lifted");render();}
+ }
+ exec(fn){this.q=(this.q||Promise.resolve()).then(async()=>{while(this.busy||this.drag)await wait(40);this.busy=true;this.hints(true);try{await fn();}catch(e){console.error(e);}finally{this.busy=false;render();}});}
+ keyObj(id){if(this.busy)return;const r=this.reg[id];if(!r)return;if(r.click){this.exec(()=>r.click());return;}if(this.sel){this.deselect();return;}this.select(r);}
+ keyTarget(id){if(this.busy)return;if(this.sel){if(!this.valid(this.sel.id,id)){say("Cet objet ne va pas ici.",true);return;}const r=this.sel;this.sel=null;this.showTargets(null);this.run(r,r.active,this.targets[id]);}else this.onTargetClick?.(id);}
+ hints(hide){this.lHint.replaceChildren();if(hide||this.busy||this.drag||this.sel||!this.hint)return;const h=this.hint();if(h)el("circle",{cx:h.x,cy:h.y,r:h.r||46,class:"hint"},this.lHint);}
+}
+
+/* =================== Dessins =================== */
+const BOTTLE="M-11,-56 H11 V-34 Q11,-30 17,-28 L25,-24 Q28,-22.5 28,-16 V44 Q28,54 18,54 H-18 Q-28,54 -28,44 V-16 Q-28,-22.5 -25,-24 L-17,-28 Q-11,-30 -11,-34 Z";
+function makeFlacon(sc,layer,x,color,label){
+ const g=el("g",{},layer);
+ const cid=nid("c");el("path",{d:BOTTLE},el("clipPath",{id:cid},g));
+ const rot=el("g",{},el("g",{"clip-path":`url(#${cid})`},g));
+ const liq=el("rect",{x:-160,y:-6,width:320,height:320,fill:color},rot);
+ const sur=el("rect",{x:-160,y:-6,width:320,height:2.5,fill:"#fff",opacity:.5},rot);
+ el("path",{d:BOTTLE,fill:GLASS,stroke:GSTROKE,"stroke-width":1.6},g);
+ el("rect",{x:-14,y:-60,width:28,height:5,rx:2.5,fill:"#fbfdfc",stroke:GSTROKE,"stroke-width":1.4},g);
+ el("path",{d:"M-21,-10 V38",stroke:"#fff","stroke-width":3,"stroke-linecap":"round",opacity:.8},g);
+ el("rect",{x:-20,y:8,width:40,height:22,rx:4,fill:"#fff",stroke:"#d5dfdb"},g);
+ el("text",{x:0,y:23,"text-anchor":"middle","font-size":9.5,"font-weight":700,fill:"#24403a","font-family":"system-ui"},g).textContent=label;
+ const o=new Obj(g,x,356);o.liqRot=rot;o.L=-6;o.setLevel=L=>{o.L=L;liq.setAttribute("y",L);sur.setAttribute("y",L);};o.mouth=56;
+ return o;
+}
+function makeTube(layer,x,cy){
+ const g=el("g",{transform:`translate(${x} ${cy})`},layer);const D="M-15,-75 V60 A15,15 0 0 0 15,60 V-75";
+ const cid=nid("c");el("path",{d:D+"Z"},el("clipPath",{id:cid},g));
+ const wrap=el("g",{"clip-path":`url(#${cid})`},g);
+ const liq=el("rect",{x:-20,y:75,width:40,height:200,fill:"#fff"},wrap);
+ const sur=el("ellipse",{cx:0,cy:75,rx:15,ry:2.5,fill:"#fff",opacity:.45},wrap);
+ const cloud=el("g",{},wrap);
+ el("path",{d:D,fill:GLASS,stroke:GSTROKE,"stroke-width":1.6},g);
+ el("ellipse",{cx:0,cy:-75,rx:16.5,ry:3,fill:"none",stroke:GSTROKE,"stroke-width":1.5},g);
+ el("path",{d:"M-9,-64 V52",stroke:"#fff","stroke-width":3,"stroke-linecap":"round",opacity:.85},g);
+ const t={g,x,cy,top:cy-75,L:75,color:[255,255,255],cloud,
+  setLevel(L){t.L=L;liq.setAttribute("y",L);sur.setAttribute("cy",L);},
+  setColor(a){t.color=a;liq.setAttribute("fill",css(a));},
+  surf(){return cy+t.L;}};
+ return t;
+}
+function makeBeaker(layer,x,w,h,color,level){
+ const base=410,g=el("g",{transform:`translate(${x} ${base})`},layer);
+ const D=`M${-w/2},${-h} V-10 Q${-w/2},0 ${-w/2+10},0 H${w/2-10} Q${w/2},0 ${w/2},-10 V${-h}`;
+ const cid=nid("c");el("path",{d:D+"Z"},el("clipPath",{id:cid},g));
+ const wrap=el("g",{"clip-path":`url(#${cid})`},g);
+ const liq=el("rect",{x:-w,y:-level*h,width:w*2,height:h+10,fill:color,opacity:.92},wrap);
+ const sur=el("ellipse",{cx:0,cy:-level*h,rx:w/2,ry:3.5,fill:"#fff",opacity:.45},wrap);
+ el("path",{d:D,fill:GLASS,stroke:GSTROKE,"stroke-width":1.7},g);
+ el("path",{d:`M${-w/2},${-h} q-4,-1 -8,-6`,fill:"none",stroke:GSTROKE,"stroke-width":1.7,"stroke-linecap":"round"},g);
+ for(let k=1;k<=4;k++)el("line",{x1:w/2-14,x2:w/2-(k%2?6:9),y1:-h*k/5,y2:-h*k/5,stroke:"#a9bdb8","stroke-width":1.2},g);
+ el("path",{d:`M${-w/2+9},${-h+12} V-18`,stroke:"#fff","stroke-width":3.5,"stroke-linecap":"round",opacity:.8},g);
+ const b={g,x,w,h,base,rim:base-h,level,
+  surf(){return base-b.level*h;},setLevel(v){b.level=v;liq.setAttribute("y",-v*h);sur.setAttribute("cy",-v*h);}};
+ return b;
+}
+
+/* =================== Scène 1 : BBT =================== */
+function buildBBT(){
+ const sc=new Scene($("sc-2"),110);
+ sc.flacons={};sc.tubes={};
+ const fx={citron:80,eau:172,bicarb:264};
+ // porte-tubes
+ el("rect",{x:532,y:300,width:8,height:100,rx:3,fill:"#c6d4cf"},sc.lBack);el("rect",{x:840,y:300,width:8,height:100,rx:3,fill:"#c6d4cf"},sc.lBack);
+ el("rect",{x:524,y:300,width:332,height:14,rx:5,fill:"#dde7e3",stroke:"#bccbc6"},sc.lBack);
+ el("rect",{x:518,y:394,width:344,height:16,rx:5,fill:"#cfdcd7",stroke:"#bccbc6"},sc.lBack);
+ const tx={citron:580,eau:690,bicarb:800};
+ IDS.forEach(i=>{sc.tubes[i]=makeTube(sc.lBack,tx[i],318);sc.tubes[i].setColor(hex(SOL[i].teinte));});
+ el("rect",{x:524,y:300,width:332,height:7,rx:3,fill:"rgba(221,231,227,.8)"},sc.lFront);
+ IDS.forEach(i=>{
+  const f=makeFlacon(sc,sc.lMid,fx[i],SOL[i].teinte,SOL[i].etq);sc.flacons[i]=f;
+  sc.add("flacon:"+i,f,"Flacon "+SOL[i].du);
+  sc.label(fx[i],440,SOL[i].court);sc.label(tx[i],440,"Tube "+SOL[i].etq.toLowerCase());
+  sc.target("tube:"+i,[tx[i]-46,150,92,260],"Tube "+SOL[i].court);
+ });
+ // flacon compte-gouttes de BBT
+ const g=el("g",{},sc.lMid);
+ const cid=nid("c");el("rect",{x:-22,y:-10,width:44,height:62,rx:9},el("clipPath",{id:cid},g));
+ const rot=el("g",{},el("g",{"clip-path":`url(#${cid})`},g));el("rect",{x:-120,y:6,width:240,height:240,fill:"#2f6fd6"},rot);
+ el("rect",{x:-22,y:-10,width:44,height:62,rx:9,fill:"rgba(200,220,255,.25)",stroke:"#5a7fb8","stroke-width":1.6},g);
+ el("rect",{x:-13,y:-26,width:26,height:17,rx:3,fill:"#1f2328"},g);
+ el("path",{d:"M-6,-26 L-2,-46 H2 L6,-26 Z",fill:"#f3f5f6",stroke:"#a7b1b6","stroke-width":1},g);
+ el("path",{d:"M-15,-2 V40",stroke:"#fff","stroke-width":3,"stroke-linecap":"round",opacity:.6},g);
+ el("text",{x:0,y:30,"text-anchor":"middle","font-size":11,"font-weight":800,fill:"#fff","font-family":"system-ui"},g).textContent="BBT";
+ sc.bbt=new Obj(g,368,358);sc.bbt.liqRot=rot;
+ sc.add("bbt",sc.bbt,"Flacon compte-gouttes de BBT");sc.label(368,440,"BBT");
+ sc.valid=(tool)=>tool.startsWith("flacon:")||tool==="bbt";
+ sc.handle=bbtHandle.bind(null,sc);
+ sc.onTargetClick=()=>say("Prends d’abord un flacon : fais-le glisser sur le tube, ou touche-le puis touche le tube.");
+ sc.hint=()=>{const v=IDS.find(i=>!st.bbt[i].sol);if(v)return {x:fx[v],y:350,r:50};if(IDS.some(i=>st.bbt[i].g<3))return {x:368,y:345,r:44};return null;};
+ return sc;
+}
+async function bbtHandle(sc,id,obj,tid){
+ const home=async()=>{await obj.back({r:0});sc.lower(obj);};
+ if(!tid){await home();return;}
+ const i=tid.split(":")[1],tube=sc.tubes[i],t=st.bbt[i];
+ if(id.startsWith("flacon:")){
+  const s=id.split(":")[1];
+  if(s!==i){await obj.to(tube.x-48,tube.top-72);await obj.shake();say(`Ce tube est étiqueté « ${SOL[i].etq} ». Verse ${SOL[s].le} dans le tube qui porte son nom.`,true);await home();return;}
+  if(t.sol){say("Ce tube contient déjà la solution : un peu suffit.");await home();return;}
+  const th=105,rad=th*Math.PI/180,ox=obj.mouth*Math.sin(rad),oy=-obj.mouth*Math.cos(rad);
+  const mx=tube.x-2,my=tube.top-14,cx=mx-ox,cy=my-oy;
+  await obj.to(cx,cy-24,{r:0});
+  await obj.to(cx,cy,{r:th,dur:600,lift:0});
+  const col=SOL[s].teinte,line=el("line",{x1:mx,y1:my,x2:mx,y2:my,stroke:col,"stroke-width":5,"stroke-linecap":"round",opacity:.95},sc.lFx);
+  await tween(220,k=>line.setAttribute("y2",lerp(my,tube.surf(),k)),t=>t*t);
+  const L0=tube.L,b0=obj.L;let last=0;
+  await tween(1100,k=>{tube.setLevel(lerp(L0,12,k));line.setAttribute("y2",tube.surf());obj.setLevel(b0+6*k);
+   if(k-last>.12){last=k;ripple(sc.lFx,tube.x,tube.surf(),10);}},t=>t);
+  await tween(220,k=>line.setAttribute("y1",lerp(my,tube.surf(),k)),t=>t*t);line.remove();
+  t.sol=true;ripple(sc.lFx,tube.x,tube.surf(),12);
+  await obj.to(cx,cy-24,{r:0,dur:500,lift:0});await home();
+  const reste=IDS.filter(j=>!st.bbt[j].sol).length;
+  say(reste?`Solution versée dans le tube « ${SOL[i].etq} ». Encore ${reste} tube${reste>1?"s":""} à remplir.`:"Les trois tubes sont remplis. Prends le flacon de BBT et ajoute quelques gouttes dans chaque tube.");
+ }else if(id==="bbt"){
+  if(!t.sol){await obj.to(tube.x,tube.top-110);await obj.shake();say("Ce tube est vide : verse d’abord la solution.",true);await home();return;}
+  if(t.g>=3){say("Quelques gouttes suffisent : n’en ajoute plus.");await home();return;}
+  const cx=tube.x,cy=tube.top-22-46;
+  await obj.to(cx,cy-30,{r:180});await obj.to(cx,cy,{r:180,dur:300,lift:0});
+  const target=hex(SOL[i].bbt),base=hex(SOL[i].teinte);
+  for(let k=0;k<3;k++){
+   await tween(140,u=>{obj.g.setAttribute("transform",obj.g.getAttribute("transform").replace(/ scale\([^)]*\)/,"")+` scale(${1-.06*Math.sin(Math.PI*u)} 1)`);});obj.apply();
+   await fallDrop(sc.lFx,cx,cy+50,tube.surf(),"#2f6fd6",4);
+   ripple(sc.lFx,cx,tube.surf(),10);
+   const cl=el("circle",{cx:0,cy:tube.L+4,r:2,fill:SOL[i].bbt,opacity:.9},tube.cloud);
+   tween(1100,u=>{cl.setAttribute("r",2+44*u);cl.setAttribute("cy",tube.L+4+30*u);cl.setAttribute("opacity",.9*(1-u));},easeOut).then(()=>cl.remove());
+   const c0=tube.color,c1=mixA(base,target,[.45,.8,1][k]);
+   tween(900,u=>tube.setColor(mixA(c0,c1,u)));
+   t.g++;await wait(260);
+  }
+  await wait(300);await obj.to(cx,cy-36,{r:0,dur:520,lift:0});await home();
+  say(i==="citron"?"Observe la couleur et compare-la au flacon témoin : le jus de citron est déjà jaunâtre au départ.":`Observe la couleur du tube « ${SOL[i].etq} » et note-la dans le tableau.`);
+ }
+}
+async function resetBBT(sc){
+ await tween(600,k=>IDS.forEach(i=>{const t=sc.tubes[i];if(st.bbt[i].sol)t.setLevel(lerp(12,75,k));}));
+ IDS.forEach(i=>{st.bbt[i]={sol:false,g:0};sc.tubes[i].setColor(hex(SOL[i].teinte));sc.flacons[i].setLevel(-6);});
+ say("Tubes vidés et rincés.");
+}
+
+/* =================== Scène 2 : papier pH =================== */
+const PAPER="#fff6d8";
+function buildPapier(){
+ const sc=new Scene($("sc-3"),130);sc.pip={};sc.dish={};
+ const fx={citron:80,eau:176,bicarb:272},dx={citron:545,eau:695,bicarb:845};
+ sc.lPip=el("g",{},sc.lBack);
+ IDS.forEach(i=>{
+  // pipette
+  const g=el("g",{},sc.lPip);const PD="M-4,-50 V46 L-1.2,62 H1.2 L4,46 V-50 Z";
+  const cid=nid("c");el("path",{d:PD},el("clipPath",{id:cid},g));
+  const liq=el("rect",{x:-6,y:62,width:12,height:120,fill:SOL[i].teinte},el("g",{"clip-path":`url(#${cid})`},g));
+  el("path",{d:PD,fill:"rgba(255,255,255,.55)",stroke:GSTROKE,"stroke-width":1.2},g);
+  el("ellipse",{cx:0,cy:-64,rx:9,ry:15,fill:"#2b6f73"},g);el("ellipse",{cx:-3,cy:-69,rx:2.5,ry:6,fill:"#fff",opacity:.35},g);
+  const p=new Obj(g,fx[i],330);p.layer=sc.lPip;p.fill=0;p.setFill=v=>{p.fill=v;liq.setAttribute("y",62-v*32);};p.sol=i;
+  sc.pip[i]=p;
+  sc.add("pipette:"+i,p,"Pipette compte-gouttes du flacon "+SOL[i].du,{tilt:false,pick:(o,mode)=>pipPick(sc,o,mode)});
+  const f=makeFlacon(sc,sc.lMid,fx[i],SOL[i].teinte,SOL[i].etq);f.g.style.pointerEvents="none";
+  sc.label(fx[i],440,SOL[i].court);
+  // coupelle
+  const d=el("g",{transform:`translate(${dx[i]} 395)`},sc.lBack);
+  el("ellipse",{cx:0,cy:13,rx:62,ry:6,fill:"#0b2a24",opacity:.07},d);
+  el("path",{d:"M-58,0 V5 A58,14 0 0 0 58,5 V0",fill:"rgba(255,255,255,.7)",stroke:"#9fb5b0","stroke-width":1.5},d);
+  el("ellipse",{cx:0,cy:0,rx:58,ry:14,fill:"rgba(250,253,252,.85)",stroke:"#9fb5b0","stroke-width":1.5},d);
+  el("ellipse",{cx:0,cy:1,rx:49,ry:10,fill:"none",stroke:"#dce7e4","stroke-width":1.2},d);
+  const drop=el("ellipse",{cx:-6,cy:1,rx:0,ry:0,fill:SOL[i].teinte,stroke:"rgba(0,0,0,.12)","stroke-width":.6},d);
+  const hl=el("ellipse",{cx:-9,cy:-1,rx:0,ry:0,fill:"#fff",opacity:.7},d);
+  sc.dish[i]={x:dx[i],y:395,drop,hl,strip:null};
+  sc.label(dx[i],440,"Coupelle "+SOL[i].etq.toLowerCase());
+  sc.target("coupelle:"+i,[dx[i]-72,250,144,170],"Coupelle "+SOL[i].court);
+ });
+ // rouleau de papier pH
+ const rg=el("g",{},sc.lMid);
+ el("rect",{x:-34,y:28,width:68,height:10,rx:3,fill:"#c6d4cf"},rg);el("rect",{x:-4,y:0,width:8,height:30,fill:"#c6d4cf"},rg);
+ el("circle",{r:30,fill:"#fbf1c9",stroke:"#d9b552","stroke-width":3},rg);
+ el("circle",{r:23,fill:"none",stroke:"#efdca0","stroke-width":1},rg);el("circle",{r:16,fill:"none",stroke:"#efdca0","stroke-width":1},rg);
+ el("circle",{r:9,fill:"#e9b949",stroke:"#c99a2e"},rg);
+ el("path",{d:"M24,18 L50,22 L49,30 L22,26 Z",fill:PAPER,stroke:"#d9cf9f"},rg);
+ sc.roll=new Obj(rg,372,372);
+ sc.add("roll",sc.roll,"Rouleau de papier pH : tirer une bandelette neuve",{tilt:false,spawn:()=>makeStrip(sc),pick:(o,mode)=>mode==="select"?o.to(sc.roll.x+20,sc.roll.y-62,{r:-6,dur:420,lift:0}):Promise.resolve()});
+ sc.label(372,440,"Papier pH");
+ sc.valid=(tool)=>tool.startsWith("pipette:")||tool==="roll";
+ sc.handle=papHandle.bind(null,sc);
+ sc.onTargetClick=id=>{const i=id.split(":")[1];if(st.pap[i].bande){st.lecture=i;say(`Bandelette « ${SOL[i].etq} » sélectionnée : compare-la au nuancier.`);render();}else say("Prends d’abord une pipette ou une bandelette neuve.");};
+ sc.hint=()=>{const g=IDS.find(i=>!st.pap[i].goutte);if(g)return {x:fx[g],y:280,r:36};if(IDS.some(i=>!st.pap[i].bande))return {x:372,y:372,r:46};return null;};
+ return sc;
+}
+async function pipPick(sc,o,mode){
+ if(mode==="drag"){tween(400,k=>o.setFill(k));return;}
+ await tween(450,k=>{o.y=lerp(o.rest.y,o.rest.y-96,k);o.setFill(k);o.apply();});
+}
+function makeStrip(sc){
+ const g=el("g",{},sc.lTop);const gid=nid("g");const lg=el("linearGradient",{id:gid,x1:0,y1:0,x2:1,y2:0},sc.defs);
+ const s=[0,1,1,1].map(o=>el("stop",{offset:o,"stop-color":PAPER},lg));
+ el("rect",{x:-36,y:-5.5,width:72,height:11,rx:2,fill:`url(#${gid})`,stroke:"#cbbf8e","stroke-width":1},g);
+ const o=new Obj(g,sc.roll.x+36,sc.roll.y+22);o.lg=lg;
+ o.wick=(off,c)=>{s[1].setAttribute("offset",off);s[2].setAttribute("offset",off);s[2].setAttribute("stop-color",css(c));s[3].setAttribute("stop-color",css(c));};
+ o.kill=async()=>{await tween(260,k=>g.setAttribute("opacity",1-k));g.remove();lg.remove();};
+ return o;
+}
+async function papHandle(sc,id,obj,tid){
+ if(id.startsWith("pipette:")){
+  const s=id.split(":")[1];
+  const home=async()=>{await obj.to(obj.rest.x,obj.rest.y-100,{r:0});sc.lower(obj);await tween(420,k=>{obj.y=lerp(obj.rest.y-100,obj.rest.y,k);obj.setFill(obj.fill*(1-k));obj.apply();});};
+  if(!tid){await home();return;}
+  const i=tid.split(":")[1],D=sc.dish[i],c=st.pap[i];
+  if(s!==i){await obj.to(D.x-6,D.y-110);await obj.shake();say(`Cette coupelle est réservée ${SOL[i].au}. Respecte les étiquettes pour ne pas mélanger les solutions.`,true);await home();return;}
+  if(c.goutte){say("Il y a déjà une goutte : une seule suffit.");await home();return;}
+  if(obj.fill<1)tween(250,k=>obj.setFill(Math.max(obj.fill,k)));
+  await obj.to(D.x-6,D.y-34-62);
+  await tween(160,k=>{obj.setFill(1-.4*k);});
+  await fallDrop(sc.lFx,D.x-6,D.y-30,D.y,SOL[i].teinte,4.5);
+  await tween(420,k=>{const e=easeBack(k);D.drop.setAttribute("rx",10*e);D.drop.setAttribute("ry",4.2*e);D.hl.setAttribute("rx",3*e);D.hl.setAttribute("ry",1.2*e);},t=>t);
+  c.goutte=true;await home();
+  say(`Goutte déposée dans la coupelle « ${SOL[i].etq} ». Tire une bandelette neuve du rouleau et pose-la sur la goutte.`);
+ }else if(id==="roll"){
+  const discard=async()=>{await obj.to(sc.roll.x+36,sc.roll.y+22,{r:0,dur:450});await obj.kill();};
+  if(!tid){await discard();return;}
+  const i=tid.split(":")[1],D=sc.dish[i],c=st.pap[i];
+  if(!c.goutte){await obj.to(D.x+8,D.y-40);await obj.shake();say("Dépose d’abord une goutte de solution dans cette coupelle.",true);await discard();return;}
+  if(c.bande){await obj.to(D.x+8,D.y-40);await obj.shake();say("Une bandelette est déjà utilisée ici. Une bandelette ne sert qu’une fois.",true);await discard();return;}
+  await obj.to(D.x+8,D.y-26,{r:-5});await obj.to(D.x+8,D.y-2,{r:-5,dur:380,lift:0});
+  sc.lower(obj);c.bande=true;D.strip=obj;st.lecture=i;
+  const pc=hex(PAPER),tc=hex(SOL[i].papier);
+  await tween(1300,k=>obj.wick(lerp(1,.42,k),mixA(pc,tc,Math.min(1,k*1.4))),easeOut);
+  say("La bandelette a changé de couleur. Compare-la au nuancier et touche la case la plus proche.");
+ }
+}
+async function resetPap(sc){
+ const jobs=IDS.map(async i=>{const D=sc.dish[i];if(D.strip){await D.strip.kill();D.strip=null;}
+  await tween(300,k=>{D.drop.setAttribute("rx",+D.drop.getAttribute("rx")*(1-k));D.drop.setAttribute("ry",+D.drop.getAttribute("ry")*(1-k));D.hl.setAttribute("rx",0);});});
+ await Promise.all(jobs);
+ IDS.forEach(i=>st.pap[i]={goutte:false,bande:false});st.lecture=null;
+ say("Coupelles nettoyées et séchées. Les bandelettes usagées sont jetées.");
+}
+
+/* =================== Scène 3 : stylo pH =================== */
+const HOLDER={x:110,y:250},CAPREST={x:205,y:396};
+function buildStylo(){
+ const sc=new Scene($("sc-4"),40);sc.bk={};
+ // support
+ el("rect",{x:72,y:400,width:76,height:10,rx:4,fill:"#c3d1cc"},sc.lBack);
+ el("rect",{x:138,y:205,width:7,height:197,rx:3,fill:"#c3d1cc"},sc.lBack);
+ el("rect",{x:112,y:202,width:33,height:9,rx:4,fill:"#b5c5bf"},sc.lBack);
+ sc.label(110,440,"Support");
+ sc.rin=makeBeaker(sc.lBack,392,112,122,"#e3f3f8",.14);sc.label(392,440,"Bécher de rinçage");
+ const bx={citron:565,eau:705,bicarb:845};
+ IDS.forEach(i=>{sc.bk[i]=makeBeaker(sc.lBack,bx[i],98,112,SOL[i].teinte,.55);sc.label(bx[i],440,SOL[i].court);
+  sc.target("becher:"+i,[bx[i]-62,110,124,310],"Bécher "+SOL[i].du);});
+ sc.target("rincage",[330,110,124,310],"Bécher de rinçage");
+ sc.target("support",[60,110,100,310],"Support du stylo");
+ // pissette
+ const pg=el("g",{},sc.lMid);const PB="M-20,-28 H20 Q26,-28 26,-20 V48 Q26,56 18,56 H-18 Q-26,56 -26,48 V-20 Q-26,-28 -20,-28Z";
+ const cid=nid("c");el("path",{d:PB},el("clipPath",{id:cid},pg));
+ const prot=el("g",{},el("g",{"clip-path":`url(#${cid})`},pg));el("rect",{x:-120,y:0,width:240,height:240,fill:"#cdeaf6"},prot);
+ el("path",{d:PB,fill:"rgba(235,247,252,.55)",stroke:"#8fb3bf","stroke-width":1.6},pg);
+ el("rect",{x:-12,y:-40,width:24,height:13,rx:3,fill:"#2c5b6b"},pg);
+ el("path",{d:"M0,-40 V-60 Q0,-72 12,-72 H30",stroke:"#2c5b6b","stroke-width":3.5,fill:"none","stroke-linecap":"round"},pg);
+ el("path",{d:"M-18,-16 V40",stroke:"#fff","stroke-width":3,"stroke-linecap":"round",opacity:.7},pg);
+ el("text",{x:0,y:24,"text-anchor":"middle","font-size":7.5,"font-weight":700,fill:"#2c5b6b","font-family":"system-ui"},pg).textContent="eau dist.";
+ sc.pis=new Obj(pg,268,354);sc.pis.liqRot=prot;
+ sc.add("pissette",sc.pis,"Pissette d’eau distillée");sc.label(268,440,"Pissette");
+ // stylo
+ sc.pen=makePen(sc);
+ sc.add("stylo",sc.pen,"Stylo pH",{pick:(o,mode)=>penPick(sc,o,mode)});
+ sc.onPower=()=>powerToggle(sc);
+ sc.valid=(tool,t)=>tool==="stylo"?true:tool==="pissette"?t==="rincage":false;
+ sc.handle=styHandle.bind(null,sc);
+ sc.onTargetClick=()=>say("Prends d’abord le stylo pH ou la pissette, puis touche leur destination.");
+ sc.hint=()=>{const s=st.sty,P=sc.pen;
+  if(s.cap&&!IDS.some(i=>st.rep.sty[i].ph!==null))return null;
+  if(!s.on&&!IDS.every(i=>st.rep.sty[i].ph!==null))return {x:P.x,y:P.y-34,r:20};
+  if(s.lieu==="rincage"&&!s.propre)return {x:sc.pis.x,y:sc.pis.y,r:46};
+  if(SOL[s.lieu]&&s.stable&&st.rep.sty[s.lieu].ph===null)return null;
+  return null;};
+ penDisplay();
+ return sc;
+}
+function makePen(sc){
+ const g=el("g",{},sc.lMid);
+ const gid=nid("p"),lg=el("linearGradient",{id:gid,x1:0,y1:0,x2:1,y2:0},sc.defs);
+ [["0","#3a4954"],[".45","#26323a"],["1","#33424c"]].forEach(([o,c])=>el("stop",{offset:o,"stop-color":c},lg));
+ // sonde
+ el("rect",{x:-10,y:58,width:20,height:14,rx:3,fill:"#3d4b55"},g);
+ el("rect",{x:-5,y:70,width:10,height:41,rx:2,fill:"rgba(226,240,244,.9)",stroke:"#9ab3bb","stroke-width":1},g);
+ el("circle",{cx:0,cy:113,r:6.5,fill:"rgba(226,240,244,.95)",stroke:"#9ab3bb","stroke-width":1},g);
+ el("line",{x1:0,y1:72,x2:0,y2:110,stroke:"#9ab3bb","stroke-width":1},g);
+ // boîtier
+ el("rect",{x:-18,y:-112,width:36,height:174,rx:13,fill:`url(#${gid})`},g);
+ el("rect",{x:-15,y:-108,width:4,height:160,rx:2,fill:"#fff",opacity:.08},g);
+ const lcd=el("rect",{x:-13.5,y:-99,width:27,height:46,rx:4,fill:"#7f8c87",stroke:"#1a2329","stroke-width":1.5},g);
+ const unit=el("text",{x:-9,y:-90,"font-size":6,"font-weight":700,fill:"#183b20","font-family":"system-ui"},g);
+ const val=el("text",{x:0,y:-69,"text-anchor":"middle","font-size":11.5,"font-weight":800,fill:"#183b20","font-family":"ui-monospace,monospace"},g);
+ const icon=el("text",{x:0,y:-58,"text-anchor":"middle","font-size":8,"font-weight":800,fill:"#183b20","font-family":"system-ui"},g);
+ const pw=el("g",{"data-power":"1",style:"cursor:pointer"},g);
+ el("circle",{cx:0,cy:-33,r:8,fill:"#41505a",stroke:"#5d6c76","stroke-width":1.2},pw);
+ el("path",{d:"M-3,-36.5 A4.5,4.5 0 1 0 3,-36.5 M0,-38.5 V-33.5",stroke:"#cfd8dc","stroke-width":1.3,fill:"none","stroke-linecap":"round"},pw);
+ const led=el("circle",{cx:10,cy:-20,r:2,fill:"#55636b"},g);
+ el("text",{x:0,y:2,"text-anchor":"middle","font-size":9,"font-weight":800,fill:"#8fa3ad","font-family":"system-ui","letter-spacing":".05em"},g).textContent="pH";
+ // capuchon
+ const holder=el("g",{},g);const capShape=el("g",{},holder);
+ el("rect",{x:-15,y:-36.5,width:30,height:73,rx:8,fill:"#d9573f",opacity:.93},capShape);
+ el("rect",{x:-10,y:-30,width:3.5,height:58,rx:2,fill:"#fff",opacity:.35},capShape);
+ el("rect",{x:-15,y:-30,width:30,height:4,fill:"#b9432e",opacity:.8},capShape);
+ const P=new Obj(g,HOLDER.x,HOLDER.y);
+ Object.assign(P,{lcd,val,icon,unit,led,holder,capShape,capOff:0,setCapOff(v){P.capOff=v;holder.setAttribute("transform",`translate(0 ${88.5+v})`);}});
+ P.setCapOff(0);
+ return P;
+}
+function penPos(sc,l){if(l==="support")return {...HOLDER};if(l==="rincage")return {x:sc.rin.x,y:sc.rin.rim+34-119};const b=sc.bk[l];return {x:b.x,y:b.surf()+26-119};}
+function penDisplay(){
+ const s=st.sty,P=scenes[4]&&scenes[4].pen;
+ const inSol=SOL[s.lieu]&&!s.enAir;
+ const v=!s.on?"":(!inSol||s.val===null)?"--.-":fmt(s.val);
+ const ic=!s.on||!inSol?"":s.stable?"✓ stable":"≈ …";
+ if(P){P.lcd.setAttribute("fill",s.on?"#cdeaa8":"#7f8c87");P.val.textContent=v;P.icon.textContent=ic;P.unit.textContent=s.on?"pH":"";P.led.setAttribute("fill",s.on?"#4ade80":"#55636b");}
+ $("lcd-mirror").classList.toggle("off",!s.on);$("big-val").textContent=s.on?v:"--.-";$("big-stab").textContent=ic;
+}
+function stopMesure(){if(timer){clearInterval(timer);timer=null;}st.sty.stable=false;}
+function lancerMesure(i){
+ const s=st.sty;stopMesure();if(s.val===null)s.val=7;let calme=0;
+ timer=setInterval(()=>{
+  const d=SOL[i].ph-s.val;
+  s.val+=d*.2+(Math.random()-.5)*Math.min(.14,Math.abs(d)*.3+.02);
+  if(Math.abs(d)<.05)calme++;else calme=0;
+  if(calme>=5){s.val=SOL[i].ph;s.stable=true;clearInterval(timer);timer=null;say("Affichage stable : note la valeur avec « Noter la valeur ».");}
+  penDisplay();
+ },170);
+}
+function showCallout(sc,x,y){
+ hideCallout(sc);const dir=x>800?-1:1;const g=el("g",{class:"callout",opacity:0},sc.lFx);
+ el("path",{d:`M${x+dir*8},${y+12} L${x+dir*44},${y-26}`,stroke:"#0f766e","stroke-width":1.5,fill:"none"},g);
+ el("circle",{cx:x+dir*8,cy:y+12,r:3,fill:"#0f766e"},g);
+ const tx=x+dir*48,w=178;
+ el("rect",{x:dir>0?tx:tx-w,y:y-42,width:w,height:24,rx:12,fill:"#e8f5f2",stroke:"#9fd5cb"},g);
+ el("text",{x:dir>0?tx+w/2:tx-w/2,y:y-26,"text-anchor":"middle"},g).textContent="seule la sonde est immergée";
+ sc.callout=g;tween(350,k=>g.setAttribute("opacity",k));
+}
+function hideCallout(sc){if(sc.callout){sc.callout.remove();sc.callout=null;}}
+async function penPick(sc,o,mode){
+ const s=st.sty;
+ if(SOL[s.lieu]){stopMesure();s.enAir=true;hideCallout(sc);ripple(sc.lFx,o.x,sc.bk[s.lieu].surf(),20);penDisplay();
+  if(mode==="select"){const b=sc.bk[s.lieu];await o.to(o.x,b.rim-30-119,{dur:500,lift:0});}return;}
+ if(mode==="select")await o.to(o.x,o.y-18,{dur:220,lift:0});
+}
+async function penReturn(sc){
+ const s=st.sty,P=sc.pen,p=penPos(sc,s.lieu);
+ if(SOL[s.lieu]){const b=sc.bk[s.lieu];await P.to(p.x,b.rim-14-119);await tween(600,k=>{P.y=lerp(b.rim-14-119,p.y,k);P.apply();},easeOut);
+  ripple(sc.lFx,p.x,b.surf(),22);s.enAir=false;showCallout(sc,p.x,b.surf());if(s.on)lancerMesure(s.lieu);penDisplay();}
+ else await P.to(p.x,p.y);
+ sc.lower(P);
+}
+async function styHandle(sc,id,obj,tid){
+ const s=st.sty;
+ if(id==="pissette"){
+  if(!tid){await obj.back();sc.lower(obj);return;}
+  if(s.lieu!=="rincage"){await obj.shake();say("Place d’abord la sonde du stylo au-dessus du bécher de rinçage.",true);await obj.back();sc.lower(obj);return;}
+  const P=sc.pen,tipX=P.x-30,tipY=P.y+100,th=25,rad=th*Math.PI/180;
+  const ox=30*Math.cos(rad)+72*Math.sin(rad),oy=30*Math.sin(rad)-72*Math.cos(rad);
+  await obj.to(tipX-ox,tipY-oy,{r:th});
+  const jet=el("path",{d:`M${tipX},${tipY} Q${tipX+12},${tipY-16} ${P.x-5},${P.y+88}`,stroke:"#7cc6e8","stroke-width":3,fill:"none","stroke-dasharray":"7 5","stroke-linecap":"round",opacity:0},sc.lFx);
+  let on=true;(async()=>{while(on){fallDrop(sc.lFx,P.x+(Math.random()-.5)*6,P.y+122,sc.rin.surf(),"#bfe6f5",2.6).then(()=>ripple(sc.lFx,P.x,sc.rin.surf(),8,"#9fd3ea"));await wait(120);}})();
+  const l0=sc.rin.level;
+  await tween(1600,k=>{jet.setAttribute("stroke-dashoffset",-k*160);jet.setAttribute("opacity",k<.08?k/.08:k>.92?(1-k)/.08:1);sc.rin.setLevel(Math.min(.42,l0+.025*k));},t=>t);
+  on=false;jet.remove();
+  await obj.back();sc.lower(obj);
+  s.egoutte=true;say("La sonde s’égoutte au-dessus du bécher de rinçage… on ne l’essuie pas en frottant.");render();
+  for(let k=0;k<3;k++){await fallDrop(sc.lFx,P.x,P.y+122,sc.rin.surf(),"#bfe6f5",2.8);ripple(sc.lFx,P.x,sc.rin.surf(),8,"#9fd3ea");await wait(380);}
+  s.egoutte=false;s.propre=true;s.val=null;
+  const reste=IDS.filter(i=>st.rep.sty[i].ph===null).length;
+  say(reste?"Sonde rincée et égouttée. Plonge-la dans une solution.":"Sonde rincée. Remets le capuchon, éteins le stylo et repose-le sur le support.");
+  return;
+ }
+ // stylo
+ const P=obj;
+ if(!tid){await penReturn(sc);return;}
+ if(tid==="support"){stopMesure();s.lieu="support";s.enAir=false;await P.to(HOLDER.x,HOLDER.y);sc.lower(P);penDisplay();say(s.cap?"Stylo rangé sur son support.":"Stylo posé sur le support.");return;}
+ if(s.cap){await P.shake();say("Retire d’abord le capuchon de protection de la sonde.",true);await penReturn(sc);return;}
+ if(tid==="rincage"){stopMesure();s.lieu="rincage";s.enAir=false;const p=penPos(sc,"rincage");await P.to(p.x,p.y);sc.lower(P);penDisplay();
+  say(s.propre?"La sonde est déjà propre. Tu peux la plonger dans une solution.":"Sonde au-dessus du bécher de rinçage. Prends la pissette d’eau distillée.");return;}
+ const i=tid.split(":")[1],b=sc.bk[i],above={x:b.x,y:b.rim-14-119};
+ if(s.lieu===i){await penReturn(sc);return;}
+ let refus=null;
+ if(!s.on)refus="Allume d’abord le stylo pH (touche son bouton).";
+ else if(s.egoutte)refus="Laisse la sonde finir de s’égoutter.";
+ else if(!s.propre)refus=s.dernier?`La sonde porte encore ${SOL[s.dernier].du} : rince-la avant, sinon tu contamines la solution.`:"Rince d’abord la sonde à l’eau distillée.";
+ if(refus){await P.to(above.x,above.y);await P.shake();say(refus,true);await penReturn(sc);return;}
+ await P.to(above.x,above.y);
+ const p=penPos(sc,i),surf=b.surf();let rip=false;
+ await tween(850,k=>{P.y=lerp(above.y,p.y,k);P.apply();if(!rip&&P.y+110>surf){rip=true;ripple(sc.lFx,b.x,surf,24);}},easeOut);
+ sc.lower(P);
+ s.lieu=i;s.propre=false;s.dernier=i;s.enAir=false;s.val=null;
+ showCallout(sc,b.x,surf);
+ say(`Seule la sonde plonge dans ${SOL[i].le}. Attends que l’affichage soit stable.`);
+ lancerMesure(i);penDisplay();
+}
+async function capToggle(sc){
+ const s=st.sty,P=sc.pen,atHolder=s.lieu==="support";
+ if(s.cap){
+  if(atHolder)await P.to(P.x,P.y-60,{lift:0,dur:420});
+  await tween(480,k=>P.setCapOff(lerp(0,58,k)));
+  const capObj=new Obj(el("g",{},sc.lTop),P.x,P.y+88.5+58);capObj.g.append(P.capShape);P.setCapOff(0);
+  sc.cap=capObj;sc.add("cap",capObj,"Capuchon de protection",{click:()=>capToggle(sc)});
+  await capObj.to(CAPREST.x,CAPREST.y,{r:90});sc.lower(capObj);
+  s.cap=false;
+  if(atHolder)await P.to(HOLDER.x,HOLDER.y,{lift:0,dur:420});
+  say(s.on?"Capuchon retiré. Place la sonde au-dessus du bécher de rinçage.":"Capuchon retiré. Allume maintenant le stylo avec son bouton.");
+ }else{
+  if(SOL[s.lieu]){say("Sors d’abord la sonde du bécher.",true);return;}
+  if(!s.propre&&s.dernier){say("Rince la sonde avant de remettre le capuchon.",true);return;}
+  if(atHolder)await P.to(P.x,P.y-60,{lift:0,dur:420});
+  const c=sc.cap;sc.raise(c);await c.to(P.x,P.y+88.5+58,{r:0});
+  P.holder.append(P.capShape);P.setCapOff(58);c.g.remove();sc.cap=null;delete sc.reg.cap;
+  await tween(480,k=>P.setCapOff(lerp(58,0,k)));
+  s.cap=true;stopMesure();
+  if(atHolder)await P.to(HOLDER.x,HOLDER.y,{lift:0,dur:420});
+  say(s.on?"Capuchon remis. Éteins le stylo.":"Capuchon remis.");
+ }
+ penDisplay();
+}
+async function powerToggle(sc){
+ const s=st.sty;s.on=!s.on;
+ if(!s.on){stopMesure();say("Stylo éteint.");}
+ else{
+  const P=sc.pen;P.lcd.setAttribute("fill","#cdeaa8");P.val.textContent="8.8.8";await wait(450);
+  say(s.cap?"Stylo allumé. Retire le capuchon.":s.propre?"Stylo allumé.":"Stylo allumé. Rince la sonde au-dessus du bécher de rinçage avant la première mesure.");
+  if(SOL[s.lieu]&&!s.enAir)lancerMesure(s.lieu);
+ }
+ penDisplay();
+}
+function noter(){
+ const s=st.sty;
+ if(!SOL[s.lieu]||s.enAir){say("Plonge d’abord la sonde dans une solution.",true);return;}
+ if(!s.on){say("Le stylo est éteint.",true);return;}
+ if(!s.stable){say("Attends que l’affichage soit stable avant de noter.",true);return;}
+ st.rep.sty[s.lieu].ph=s.val;
+ const reste=IDS.filter(i=>st.rep.sty[i].ph===null).length;
+ say(`pH = ${fmt(s.val)} noté pour : ${SOL[s.lieu].court}. ${reste?"Sors la sonde et rince-la avant la solution suivante.":"Mesures terminées : rince la sonde, remets le capuchon et éteins le stylo."}`);
+}
+
+/* =================== Validation et tableaux =================== */
+const secuOK=()=>Object.values(st.epi).every(Boolean)&&st.quiz.every((r,i)=>r===QUIZ[i][1]);
+const conjOK=()=>IDS.every(i=>st.conj[i]);
+const bbtCarAttendu={Jaune:"acide",Vert:"neutre",Bleu:"basique"};
+function bbtRow(i){const r=st.rep.bbt[i];if(!r.couleur||!r.car)return null;return {couleur:r.couleur===SOL[i].bbtNom,car:r.car===bbtCarAttendu[SOL[i].bbtNom]};}
+function papRow(i){const r=st.rep.pap[i];if(r.ph===null)return null;const lu=Math.abs(r.ph-SOL[i].ph)<=1;if(!r.car)return {lu,car:null};const att=r.ph<7?"acide":r.ph===7?"neutre":"basique";return {lu,car:r.car===att};}
+function styRow(i){const r=st.rep.sty[i];if(r.ph===null||!r.car)return null;return {car:i==="citron"?r.car==="acide":i==="bicarb"?r.car==="basique":r.car!=="acide"};}
+const done=[secuOK,conjOK,
+ ()=>IDS.every(i=>{const r=bbtRow(i);return r&&r.couleur&&r.car;}),
+ ()=>IDS.every(i=>{const r=papRow(i);return r&&r.lu&&r.car;}),
+ ()=>IDS.every(i=>{const r=styRow(i);return r&&r.car;}),
+ ()=>false];
+const unlocked=()=>true;
+const SHOWN=[2,3,4];
+function renderStepper(){
+ $("stepper").innerHTML=SHOWN.map((n,k)=>`<button type="button" data-action="go:${n}" ${n===st.step?'aria-current="step"':""} class="${done[n]()?"done":""}"><span class="num">${done[n]()?"✓":k+1}</span>${STEPS[n]}</button>`).join("");
+}
+function go(n){if(!unlocked(n))return;st.step=n;document.querySelectorAll(".step").forEach(s=>s.hidden=s.id!=="step-"+n);render();}
+
+function drawEleve(){
+ const e=st.epi;
+ $("eleve").innerHTML=`
+ ${e.cheveux?"":`<path d="M48 55 Q40 110 52 125 L62 120 Q55 90 60 60Z M112 55 Q120 110 108 125 L98 120 Q105 90 100 60Z" fill="#6b4226"/>`}
+ <rect x="50" y="95" width="60" height="85" rx="16" fill="#6b8fb5"/>
+ <rect x="60" y="178" width="16" height="36" rx="4" fill="#34475e"/><rect x="84" y="178" width="16" height="36" rx="4" fill="#34475e"/>
+ ${e.blouse?`<path d="M44 98 Q80 86 116 98 L120 196 L40 196Z" fill="#fff" stroke="#c9d6d2" stroke-width="2"/><path d="M80 92 L80 196" stroke="#c9d6d2" stroke-width="2"/><path d="M66 92 L80 112 L94 92" fill="none" stroke="#c9d6d2" stroke-width="2"/><circle cx="84" cy="130" r="2.5" fill="#c9d6d2"/><circle cx="84" cy="152" r="2.5" fill="#c9d6d2"/>`:""}
+ <circle cx="80" cy="62" r="28" fill="#e9b892"/>
+ <path d="M52 58 Q56 30 80 30 Q104 30 108 58 Q96 44 80 44 Q64 44 52 58Z" fill="#6b4226"/>
+ ${e.cheveux?`<circle cx="80" cy="26" r="10" fill="#6b4226"/><rect x="74" y="33" width="12" height="4" rx="2" fill="#14b8a6"/>`:""}
+ <circle cx="70" cy="62" r="3" fill="#2b2b2b"/><circle cx="90" cy="62" r="3" fill="#2b2b2b"/>
+ <path d="M72 76 Q80 81 88 76" stroke="#8a4b33" stroke-width="2" fill="none" stroke-linecap="round"/>
+ ${e.lunettes?`<rect x="59" y="54" width="20" height="15" rx="5" fill="#bfe3f055" stroke="#1d3d4a" stroke-width="2.5"/><rect x="81" y="54" width="20" height="15" rx="5" fill="#bfe3f055" stroke="#1d3d4a" stroke-width="2.5"/><path d="M79 60 L81 60 M59 60 L52 58 M101 60 L108 58" stroke="#1d3d4a" stroke-width="2.5"/>`:""}`;
+ document.querySelectorAll("[data-action^='epi:']").forEach(b=>b.setAttribute("aria-pressed",String(st.epi[b.dataset.action.split(":")[1]])));
+}
+function renderQuiz(){
+ $("quiz").innerHTML=QUIZ.map((q,i)=>{const r=st.quiz[i],ok=r!==null&&r===q[1];
+  return `<li>${q[0]}<div class="controls"><button type="button" data-action="quiz:${i}:1" aria-pressed="${r===true}">Vrai</button><button type="button" data-action="quiz:${i}:0" aria-pressed="${r===false}">Faux</button>${r===null?"":`<span class="mark ${ok?"ok":"ko"}">${ok?"✓ "+q[2]:"✗ Relis le document 4."}</span>`}</div></li>`;}).join("");
+}
+const carSelect=(f,i)=>`<select data-field="${f}:${i}" aria-label="Caractère ${SOL[i].court}"><option value="">—</option>${CAR.map(c=>`<option value="${c}">${cap(c)}</option>`).join("")}</select>`;
+function buildTables(){
+/*conj retirée*/ void IDS.map(i=>`<tr><th>${SOL[i].nom}</th><td><select data-field="conj:${i}" aria-label="Conjecture pour ${SOL[i].nom}"><option value="">Choisir…</option>${CAR.map(c=>`<option value="${c}">${cap(c)}</option>`).join("")}</select></td></tr>`).join("");
+ $("tab-2").innerHTML=IDS.map(i=>`<tr><th>${SOL[i].court}</th><td><select data-field="bbt-couleur:${i}" aria-label="Couleur ${SOL[i].court}"><option value="">—</option><option>Jaune</option><option>Vert</option><option>Bleu</option></select></td><td>${carSelect("bbt-car",i)}</td><td class="mark" id="mk2-${i}"></td></tr>`).join("");
+ $("tab-3").innerHTML=IDS.map(i=>`<tr><th>${SOL[i].court}</th><td id="pc-${i}">—</td><td id="pp-${i}">—</td><td>${carSelect("pap-car",i)}</td><td class="mark" id="mk3-${i}"></td></tr>`).join("");
+ $("tab-4").innerHTML=IDS.map(i=>`<tr><th>${SOL[i].court}</th><td id="sp-${i}">—</td><td>${carSelect("sty-car",i)}</td><td class="mark" id="mk4-${i}"></td></tr>`).join("");
+}
+function mark(m,cls,txt){m.className="mark "+cls;m.textContent=txt;}
+function upd2(){
+ IDS.forEach(i=>{const en=st.bbt[i].g>=3;document.querySelectorAll(`[data-field="bbt-couleur:${i}"],[data-field="bbt-car:${i}"]`).forEach(s=>s.disabled=!en);
+  const r=bbtRow(i),m=$("mk2-"+i);
+  if(!en||!r)mark(m,"","");else if(r.couleur&&r.car)mark(m,"ok","✓");else mark(m,"ko",!r.couleur?"✗ Regarde à nouveau le tube.":"✗ Relis le tableau du document 1.");});
+ const p=$("proto-2").children;
+ p[0].classList.toggle("ok",IDS.every(i=>st.bbt[i].sol));p[1].classList.toggle("ok",IDS.every(i=>st.bbt[i].g>=3));p[2].classList.toggle("ok",done[2]());
+}
+function renderNuancier(){
+ const avec=IDS.filter(i=>st.pap[i].bande);
+ if(!avec.length){$("nuancier").innerHTML=`<p style="color:var(--muted);font-size:.9rem;margin:0">Pose une bandelette sur une goutte pour la comparer au nuancier.</p>`;return;}
+ if(!st.lecture||!st.pap[st.lecture].bande)st.lecture=avec[0];
+ const i=st.lecture,lu=st.rep.pap[i].ph;
+ $("nuancier").innerHTML=`<div class="controls">${avec.map(j=>`<button type="button" data-action="lecture:${j}" aria-pressed="${j===i}">${SOL[j].court}</button>`).join("")}</div>
+ <div class="compare"><span class="bigstrip" style="--c:${SOL[i].papier}" role="img" aria-label="Bandelette ${SOL[i].court}"></span>Bandelette « ${SOL[i].etq} » · touche la case la plus proche</div>
+ <div class="nuancier" role="group" aria-label="Nuancier pH 1 à 14">${NUANCIER.map(([c,n],k)=>`<button type="button" data-action="lire:${k+1}" style="background:${c}" aria-pressed="${lu===k+1}" aria-label="pH ${k+1}, ${n}">${k+1}</button>`).join("")}</div>`;
+}
+function upd3(){
+ IDS.forEach(i=>{const r=st.rep.pap[i];$("pc-"+i).textContent=r.couleur||"—";$("pp-"+i).textContent=r.ph??"—";
+  document.querySelector(`[data-field="pap-car:${i}"]`).disabled=r.ph===null;
+  const v=papRow(i),m=$("mk3-"+i);
+  if(!v)mark(m,"","");else if(!v.lu)mark(m,"ko","✗ Compare à nouveau au nuancier.");else if(v.car===null)mark(m,"","");else mark(m,v.car?"ok":"ko",v.car?"✓":"✗ Compare ton pH lu à 7.");});
+ const p=$("proto-3").children;
+ p[0].classList.toggle("ok",IDS.every(i=>st.pap[i].goutte));p[1].classList.toggle("ok",IDS.every(i=>st.pap[i].bande));p[2].classList.toggle("ok",done[3]());
+}
+function upd4(){
+ const s=st.sty;
+ IDS.forEach(i=>{const r=st.rep.sty[i];$("sp-"+i).textContent=r.ph===null?"—":fmt(r.ph);
+  document.querySelector(`[data-field="sty-car:${i}"]`).disabled=r.ph===null;
+  const v=styRow(i),m=$("mk4-"+i);
+  if(!v)mark(m,"","");else mark(m,v.car?"ok":"ko",!v.car?"✗ Compare la valeur à 7.":i==="eau"?"✓ Très proche de 7 : on la dit souvent neutre.":"✓");});
+ $("btn-cap").textContent=s.cap?"Retirer le capuchon":"Remettre le capuchon";
+ $("btn-power").textContent=s.on?"Éteindre":"Allumer";
+ const p=$("proto-4").children;
+ p[0].classList.toggle("ok",s.on&&(s.propre||!!s.dernier));
+ p[1].classList.toggle("ok",IDS.some(i=>st.rep.sty[i].ph!==null));
+ p[2].classList.toggle("ok",IDS.every(i=>st.rep.sty[i].ph!==null)&&s.propre);
+ penDisplay();
+}
+function renderBilan(){
+ $("tab-bilan").innerHTML=IDS.map(i=>{
+  const b=st.rep.bbt[i],p=st.rep.pap[i],y=st.rep.sty[i];
+  const mesure=y.ph!==null?(y.ph<6.5?"acide":y.ph>7.5?"basique":"neutre"):b.car||"";
+  let concl="Mesures à terminer";
+  if(mesure&&st.conj[i])concl=st.conj[i]===mesure?"✓ Conjecture confirmée":`✗ À corriger : la solution est ${mesure}`;
+  return `<tr><th>${SOL[i].court}</th><td>${st.conj[i]?cap(st.conj[i]):"—"}</td><td>${b.couleur?b.couleur+(b.car?" · "+b.car:""):"—"}</td><td>${p.ph!==null?"pH ≈ "+p.ph:"—"}</td><td>${y.ph!==null?"pH = "+fmt(y.ph):"—"}</td><td>${concl}</td></tr>`;}).join("");
+ const s=st.sty;
+ const items=[["Sonde du stylo rincée",s.propre||!s.dernier],["Capuchon remis",s.cap],["Stylo éteint",!s.on],["Solutions éliminées selon les consignes",st.elimine]];
+ $("rangement").innerHTML=items.map(([t,ok])=>`<li class="${ok?"ok":""}">${t}${ok?"":" — à faire"}</li>`).join("");
+ document.querySelector('[data-action="eliminer"]').setAttribute("aria-pressed",String(st.elimine));
+ say(items.every(x=>x[1])?"Poste rangé. Tu peux retirer ta blouse et tes lunettes en fin de séance.":"Range ton poste : retourne à l’étape Stylo pH si besoin.");
+}
+const scenes={};
+function render(){
+ renderStepper();
+ if(st.step===2)upd2();
+ if(st.step===3){renderNuancier();upd3();}
+ if(st.step===4)upd4();
+ scenes[st.step]?.hints();
+}
+function doAction(a){
+ const [k,x,y]=a.split(":");
+ if(k==="go"){go(+x);return;}
+ if(k==="epi"){st.epi[x]=!st.epi[x];
+  if(!Object.values(st.epi).every(Boolean))say("Continue de t’équiper.");
+  else say(secuOK()?"Tu es équipé et les règles sont comprises : passe à la conjecture.":"Bien équipé ! Réponds maintenant aux questions.");}
+ else if(k==="quiz"){st.quiz[+x]=y==="1";
+  if(secuOK())say("Sécurité validée : passe à l’étape Conjecture.");
+  else if(st.quiz.every(r=>r!==null)&&!Object.values(st.epi).every(Boolean))say("Il te manque encore un équipement.",true);
+  else say(st.quiz[+x]===QUIZ[+x][1]?"Bonne réponse.":"Ce n’est pas la bonne réponse : relis le document 4.",st.quiz[+x]!==QUIZ[+x][1]);}
+ else if(k==="reset-bbt"){scenes[2].exec(()=>resetBBT(scenes[2]));return;}
+ else if(k==="reset-pap"){scenes[3].exec(()=>resetPap(scenes[3]));return;}
+ else if(k==="lecture")st.lecture=x;
+ else if(k==="lire"){const i=st.lecture,v=+x;st.rep.pap[i].ph=v;st.rep.pap[i].couleur=NUANCIER[v-1][1];
+  const ok=Math.abs(v-SOL[i].ph)<=1;say(ok?`Lecture enregistrée : pH ≈ ${v}. Indique le caractère dans le tableau.`:`Regarde bien : la bandelette ne correspond pas vraiment à la case ${v}.`,!ok);}
+ else if(k==="cap"){scenes[4].exec(()=>capToggle(scenes[4]));return;}
+ else if(k==="power"){scenes[4].exec(()=>powerToggle(scenes[4]));return;}
+ else if(k==="noter")noter();
+ else if(k==="eliminer")st.elimine=!st.elimine;
+ else if(k==="print"){window.print();return;}
+ render();
+}
+document.addEventListener("click",e=>{const a=e.target.closest("button[data-action]");if(a&&!a.disabled)doAction(a.dataset.action);});
+document.addEventListener("change",e=>{
+ const f=e.target.dataset.field;if(!f)return;const [k,i]=f.split(":"),v=e.target.value;
+ if(k==="conj"){st.conj[i]=v;say(conjOK()?"Conjecture enregistrée. Passe aux mesures avec le BBT.":"Complète les trois solutions.");}
+ else if(k==="bbt-couleur")st.rep.bbt[i].couleur=v;else if(k==="bbt-car")st.rep.bbt[i].car=v;
+ else if(k==="pap-car")st.rep.pap[i].car=v;else if(k==="sty-car")st.rep.sty[i].car=v;
+ render();
+});
+
+buildTables();
+scenes[2]=buildBBT();scenes[3]=buildPapier();scenes[4]=buildStylo();
+go(2);
+</script>
+</body></html>
