@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Construction du trophée</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f7;color:#173044;font:1rem system-ui,sans-serif}
+main{max-width:1130px;margin:auto;padding:22px 14px}h1{margin:5px 0 15px;line-height:1.04;font-size:clamp(2rem,6vw,4rem);letter-spacing:-.05em}
+.card{background:white;border:1px solid #c8dce7;border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:1.2rem;margin:0}p{line-height:1.5;margin:6px 0 12px}.row,nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-weight:650;min-height:44px;background:white;color:#173044;border:1px solid #92b6c8;border-radius:8px;padding:7px 12px;cursor:pointer}
+button[aria-current=step],#play{background:#0b5b79;color:white;border-color:#0b5b79}button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid #b66314;outline-offset:3px}
+svg{display:block;width:100%;height:auto;max-height:63vh;background:#f9fcff;border:1px solid #c9dde8;border-radius:10px}
+svg text{font-family:system-ui,sans-serif;user-select:none}.construction{stroke:#153953;stroke-width:3;fill:none;stroke-linecap:round}.guide{stroke:#587b8f;stroke-dasharray:6 5;stroke-width:2}.perp{stroke:#a45326}.parallel{stroke:#08766d}.point{fill:#153953}.label{font-size:20px;font-weight:750;fill:#153953;paint-order:stroke;stroke:#f9fcff;stroke-width:4px}.measure{font-size:16px;fill:#174d69;font-weight:700}.tool{fill:#ffcd6680;stroke:#78530d;stroke-width:1.6}.toolmark{stroke:#78530d;stroke-width:1}.tooltext{fill:#623f0d;font-size:11px;font-weight:650}
+#part{color:#0b5b79;font-weight:750}.muted{color:#426477;font-size:.94rem}
+@media (max-width:580px){main{padding:10px 8px}.card{padding:10px}nav button{padding:7px 10px}}
+</style>
+<main>
+<header><h1>Construction du trophée</h1></header>
+<nav class="card" id="steps" aria-label="Étapes de construction"></nav>
+<section class="card" aria-labelledby="heading">
+ <p id="part"></p><h2 id="heading"></h2><p id="instruction" aria-live="polite"></p>
+ <svg id="figure" viewBox="0 0 780 495" role="img" aria-labelledby="figure-title"><title id="figure-title">Construction géométrique animée</title></svg>
+ <div class="row" style="margin-top:12px">
+  <button id="back" type="button">Précédent</button><button id="replay" type="button">Rejouer le geste</button>
+  <button id="play" type="button">Lecture continue</button><button id="next" type="button">Suivant</button>
+ </div>
+ <p class="muted">Les longueurs sont proportionnelles sur l’écran. Pour reproduire la figure sur papier, utilise les graduations de tes instruments.</p>
+</section>
+</main>
+<script>
+"use strict";
+const cm=36, rad=Math.PI/180, A=[145,374], B=[577,374], D=[361,374];
+const C=[A[0]+10*cm*Math.cos(40*rad),A[1]-10*cm*Math.sin(40*rad)];
+const H=[D[0],A[1]-(D[0]-A[0])*Math.tan(40*rad)];
+const E=A.map((a,i)=>(a+C[i])/2);
+const bc=C.map((c,i)=>c-B[i]);
+const projection=bc.reduce((sum,v,i)=>sum+(D[i]-B[i])*v,0)/bc.reduce((sum,v)=>sum+v*v,0);
+const squareStart=B.map((b,i)=>b+projection*bc[i]);
+const ray=[A[0]+425*Math.cos(40*rad),A[1]-425*Math.sin(40*rad)];
+const steps=[
+ ["Règle · Tracer [AB]", "Aligne la règle sur le tracé. Place A au 0, puis B à 12 cm. Trace le segment [AB]."],
+ ["Rapporteur · Construire l’angle de 40°", "Centre le rapporteur sur A et aligne son 0° sur [AB), du côté de B. Repère 40° sur cette graduation, puis trace la demi-droite [AC) à la règle."],
+ ["Règle et compas · Placer C", "Règle l’ouverture du compas à 10 cm. Pique la pointe sèche en A, puis trace un petit arc. Son intersection avec la demi-droite donne C."],
+ ["Règle · Tracer [BC]", "Aligne le bord de la règle sur B et C. Trace le segment qui relie ces deux points."],
+ ["Règle · Placer D", "Aligne le 0 de la règle sur A. Marque D à 6 cm sur [AB]."],
+ ["Équerre · Tracer la perpendiculaire", "Pose un côté de l’angle droit de l’équerre sur (AB). Fais coïncider le sommet de l’angle droit avec D et trace la perpendiculaire. Elle coupe (AC) en H."],
+ ["Règle et équerre · Tracer la parallèle", "Aligne un côté de l’équerre sur (BC), puis cale le côté perpendiculaire contre la règle. Garde la règle fixe et fais glisser l’équerre jusqu’à D. Trace la parallèle à (BC) passant par D. Elle coupe [AC] en E."]
+];
+const $=id=>document.getElementById(id);
+const figure=$("figure");
+const line=(a,b,cls="construction")=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="${cls}"/>`;
+const text=(x,y,s,cls="label")=>`<text x="${x}" y="${y}" class="${cls}">${s}</text>`;
+const point=(p,name,dx=8,dy=-10)=>`<circle class="point" cx="${p[0]}" cy="${p[1]}" r="4.3"/>`+text(p[0]+dx,p[1]+dy,name);
+const at=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+const clamp=t=>Math.max(0,Math.min(1,t));
+const angle=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])/rad;
+const group=(p,deg,body)=>`<g transform="translate(${p.join(" ")}) rotate(${deg})">${body}</g>`;
+const arc=(p,r,a,b)=>{const end=t=>[p[0]+r*Math.cos(t*rad),p[1]-r*Math.sin(t*rad)];return `M${end(a).join(" ")} A${r} ${r} 0 0 ${b>a?0:1} ${end(b).join(" ")}`;};
+function ruler(p,deg,length){
+ let body=`<rect class="tool" x="-7" y="0" width="${length*cm+14}" height="41" rx="4"/>`;
+ for(let i=0;i<=length*10;i++){
+  const x=i*cm/10;
+  body+=line([x,0],[x,i%10===0?13:i%5===0?9:5],"toolmark");
+  if(i%10===0)body+=text(x-3,26,i/10,"tooltext");
+ }
+ return group(p,deg,body+text(-2,37,"cm","tooltext"));
+}
+function protractor(){
+ const r=125;
+ let body=`<path class="tool" d="${arc(A,r,0,180)} Z"/>`;
+ for(let deg=0;deg<=180;deg+=5){
+  const pos=r=>[A[0]+r*Math.cos(deg*rad),A[1]-r*Math.sin(deg*rad)];
+  body+=line(pos(r),pos(r-(deg%10?6:12)),"toolmark");
+  if(deg%20===0){const p=pos(104);body+=text(p[0]-7,p[1]+3,deg+"°","tooltext");}
+ }
+ body+=line(A,[A[0]+r*Math.cos(40*rad),A[1]-r*Math.sin(40*rad)],"guide");
+ return body;
+}
+function compass(pan,t){
+ const a=pan?A:[A[0],449],deg=pan?32+16*t:0;
+ const tip=[a[0]+10*cm*Math.cos(deg*rad),a[1]-10*cm*Math.sin(deg*rad)];
+ const hinge=[(a[0]+tip[0])/2,(a[1]+tip[1])/2-112];
+ return `<path d="M${a.join(" ")} L${hinge.join(" ")} L${tip.join(" ")}" fill="none" stroke="#516675" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${hinge[0]}" cy="${hinge[1]}" r="9" fill="#d49b36" stroke="#78530d"/>`;
+}
+const square=(p,theta,vertical=false)=>group(p,theta,vertical
+ ? '<path class="tool" fill-rule="evenodd" d="M0 0H142L0 -208Z M18 -17H105L18 -146Z"/>'
+ : '<path class="tool" fill-rule="evenodd" d="M0 0H156L0 -110Z M18 -17H103L18 -74Z"/>');
+const arcPath=(p,r,a,b,cls)=>`<path d="${arc(p,r,a,b)}" class="${cls}"/>`;
+const progressLine=(a,b,t,cls)=>line(a,at(a,b,t),cls);
+const pencil=(p)=>group(p,-46,'<path d="M0 0L-5 -17H5Z" fill="#a76b43"/><path d="M0 0L-2 -6H2Z" fill="#243841"/><path d="M-5 -17H5V-68H-5Z" fill="#e2a53e" stroke="#96631a"/>');
+let stage=0,request=0,playing=false,progress=0;
+function draw(t){
+ let base="",tools="",active="";
+ if(stage>0)base+=line(A,B)+point(A,"A",-21,23)+point(B,"B",7,23);
+ if(stage>1)base+=line(A,ray,"guide")+arcPath(A,45,0,40,"guide")+text(197,352,"40°","measure");
+ if(stage>2)base+=arcPath(A,10*cm,34,46,"guide")+point(C,"C",9,-11);
+ if(stage>3)base+=line(B,C);
+ if(stage>4)base+=point(D,"D",-5,24);
+ if(stage>5)base+=line([D[0],408],[D[0],H[1]-19],"construction perp")+point(H,"H",7,-8)+`<path d="M${D[0]} ${D[1]-13}h13v13" class="construction perp"/>`;
+ if(stage===0){
+  tools=ruler(A,0,12);const q=clamp((t-.18)/.68);
+  active=progressLine(A,B,q)+point(A,"A",-21,23)+text(320,347,"12 cm","measure");
+  if(q>0&&q<1)active+=pencil(at(A,B,q));else if(q===1)active+=point(B,"B",7,23);
+ }else if(stage===1){
+  const m=at(A,ray,.29);
+  tools=t<.51?protractor():ruler(A,-40,12);
+  const q=clamp((t-.51)/.39);
+  active=point(m,"",0,0)+arcPath(A,45,0,40,"guide")+text(197,352,"40°","measure");
+  if(q>0)active+=progressLine(A,ray,q,"guide");
+  if(q>0&&q<1)active+=pencil(at(A,ray,q));
+ }else if(stage===2){
+  if(t<.34)tools=ruler([A[0],449],0,10)+compass(false,0);
+  else{
+   const q=clamp((t-.40)/.55);
+   tools=compass(true,q);
+   if(q>0)active+=arcPath(A,10*cm,32,32+16*q,"construction guide");
+   if(q>=.5)active+=point(C,"C",9,-11);
+  }
+  active+=text(386,t<.34?433:116,"Ouverture : 10 cm","measure");
+ }else if(stage===3){
+  tools=ruler(B,angle(B,C),8);
+  const q=clamp((t-.18)/.7);
+  active=progressLine(B,C,q);
+  if(q>0&&q<1)active+=pencil(at(B,C,q));
+ }else if(stage===4){
+  tools=ruler(A,0,12);
+  active=text(265,344,"6 cm","measure");
+  if(t>.55)active+=point(D,"D",-5,24);else if(t>.26)active+=pencil(D);
+ }else if(stage===5){
+  const top=[D[0],H[1]-19],q=clamp((t-.18)/.68);
+  tools=square(D,0,true);
+  active=progressLine(D,top,q,"construction perp");
+  if(q>0&&q<1)active+=pencil(at(D,top,q));
+  if(q===1)active+=line(D,[D[0],408],"construction perp")+point(H,"H",7,-8)+`<path d="M${D[0]} ${D[1]-13}h13v13" class="construction perp"/>`;
+ }else{
+  const theta=angle(B,C), block=at(squareStart,D,clamp((t-.14)/.46));
+  tools=ruler(squareStart,angle(squareStart,D),8)+square(block,theta);
+  const q=clamp((t-.62)/.30);
+  active=progressLine(D,E,q,"construction parallel");
+  if(q>0&&q<1)active+=pencil(at(D,E,q));
+  if(q===1)active+=point(E,"E",-15,-10)+text(468,428,"(DE) ∥ (BC)","measure");
+ }
+ figure.innerHTML='<title id="figure-title">'+steps[stage][0]+'</title>'+base+tools+active;
+}
+function begin(){
+ cancelAnimationFrame(request);
+ const start=performance.now(),duration=stage===1||stage===2||stage===6?4300:2900;
+ function animate(now){
+  progress=clamp((now-start)/duration);draw(progress);
+  if(progress<1)request=requestAnimationFrame(animate);
+  else if(playing&&stage<6){
+   request=requestAnimationFrame(function pause(now){
+    if(now-start<duration+1100)request=requestAnimationFrame(pause);
+    else select(stage+1);
+   });
+  }else if(playing){playing=false;updateButtons();}
+ }
+ draw(0);request=requestAnimationFrame(animate);
+}
+function updateButtons(){
+ $("back").disabled=stage===0;$("next").disabled=stage===6;
+ $("play").textContent=playing?"Arrêter la lecture":"Lecture continue";
+ for(const button of $("steps").children){
+  if(+button.dataset.step===stage)button.setAttribute("aria-current","step");
+  else button.removeAttribute("aria-current");
+ }
+}
+function select(index){
+ stage=index;$("part").textContent=index===6?"Partie B · Théorème de Thalès":"Partie A · Construction du trophée";
+ [$("heading").textContent,$("instruction").textContent]=steps[index];
+ updateButtons();begin();
+}
+steps.forEach((step,i)=>{const button=document.createElement("button");button.type="button";button.dataset.step=i;button.textContent=i<6?"Étape "+(i+1):"Parallèle";button.onclick=()=>{playing=false;select(i);};$("steps").append(button);});
+$("back").onclick=()=>{playing=false;select(stage-1);};
+$("next").onclick=()=>{playing=false;select(stage+1);};
+$("replay").onclick=()=>{playing=false;select(stage);};
+$("play").onclick=()=>{
+ if(playing){playing=false;cancelAnimationFrame(request);updateButtons();}
+ else{playing=true;select(stage===6&&progress===1?0:stage);}
+};
+select(0);
+</script>
+</html>
