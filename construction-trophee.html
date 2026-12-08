@@ -142,7 +142,7 @@ function draw(t){
   if(q>0&&q<1)active+=pencil(at(D,E,q));
   if(q===1)active+=point(E,"E",-15,-10)+text(468,428,"(DE) ∥ (BC)","measure");
  }
- figure.innerHTML='<title id="figure-title">'+steps[stage][0]+'</title>'+base+tools+active;
+ figure.innerHTML='<title id="figure-title">'+steps[stage][0]+'</title>'+base+(stage === steps.length - 1 && t >= 1 ? "" : tools)+active;
 }
 function begin(){
  cancelAnimationFrame(request);
