@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pile ou face · Fréquence de pile</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f4;color:#16333a;font:16px system-ui,sans-serif}
+main{width:min(1040px,calc(100% - 28px));margin:24px auto}h1{font-size:clamp(2rem,6vw,4rem);line-height:1;letter-spacing:-.05em;margin:8px 0}p{line-height:1.55}
+section{padding:16px;background:white;border:1px solid #c9dadd;border-radius:14px;margin:12px 0}
+h2{font-size:1.2rem;margin:0 0 8px}
+.controls{display:flex;flex-wrap:wrap;gap:8px}button{font:650 1rem system-ui;min-height:44px;padding:8px 12px;color:#16333a;background:white;border:1px solid #8aadb0;border-radius:8px;cursor:pointer}
+button.primary{color:white;background:#09675d;border-color:#09675d}button:disabled{opacity:.5;cursor:default}button:focus-visible,summary:focus-visible{outline:3px solid #b85814;outline-offset:3px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px;margin:14px 0}
+.metric{background:#edf6f3;padding:9px;border-radius:8px}.metric output{display:block;font-weight:800;font-size:1.4rem;font-variant-numeric:tabular-nums}
+canvas{display:block;width:100%;height:clamp(230px,44vw,420px)}
+.key{display:flex;gap:15px;flex-wrap:wrap;font-size:.9rem}.key span:before{content:"";display:inline-block;width:25px;border-top:3px solid #007b70;vertical-align:middle;margin-right:6px}.key .reference:before{border-top:2px dashed #9b481d}
+summary{font-weight:700;cursor:pointer;color:#09675d}
+</style>
+<main>
+<header><h1>Pile ou face</h1><p>Lance une pièce équilibrée et observe la fréquence de « pile » au fil des lancers.</p></header>
+<section aria-labelledby="throws">
+<h2 id="throws">Lancer la pièce</h2>
+<div class="controls">
+<button class="primary" data-count="1">1 lancer</button>
+<button data-count="10">+10 lancers</button>
+<button data-count="100">+100 lancers</button>
+<button data-count="1000">+1 000 lancers</button>
+<button id="auto" aria-pressed="false">Lancer en continu</button>
+<button id="reset">Nouvelle expérience</button>
+</div>
+<div class="metrics">
+<div class="metric">Lancers <output id="count">0</output></div>
+<div class="metric">Pile <output id="heads">0</output></div>
+<div class="metric">Face <output id="tails">0</output></div>
+<div class="metric">Fréquence de pile <output id="frequency">—</output></div>
+<div class="metric">Dernier lancer <output id="last">—</output></div>
+</div>
+<p id="status" role="status">Prêt à lancer.</p>
+</section>
+<section aria-labelledby="graph-title">
+<h2 id="graph-title">Fréquence de pile en fonction du nombre de lancers</h2>
+<div class="key"><span>Fréquence observée</span><span class="reference">Probabilité théorique : 50 %</span></div>
+<canvas id="graph" role="img" aria-label="Graphique de la fréquence cumulée de pile en fonction du nombre de lancers, avec une ligne de référence à 50 %."></canvas>
+</section>
+<section><details><summary>Questions pour observer la stabilisation</summary>
+<ol><li>Compare la fréquence après 10, 100 puis 1 000 lancers. À quel moment varie-t-elle le plus quand tu ajoutes un lancer ?</li>
+<li>Recommence l’expérience. Obtiens-tu la même courbe ? La fréquence doit-elle atteindre exactement 50 % ?</li></ol>
+<p><strong>À retenir.</strong> La fréquence de pile se calcule en divisant le nombre de piles par le nombre total de lancers. Quand le nombre de lancers augmente, elle tend à se rapprocher de 50 %. Elle peut encore varier et ne se rapproche pas forcément de 50 % à chaque lancer.</p>
+</details></section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const graph=$("graph"),ctx=graph.getContext("2d");
+const limit=10000,frequencies=[];
+const countButtons=document.querySelectorAll("[data-count]");
+const integer=new Intl.NumberFormat("fr-FR");
+const percent=new Intl.NumberFormat("fr-FR",{style:"percent",maximumFractionDigits:2});
+let heads=0,last="—",auto=null;
+function draw(){
+ const {width,height}=graph.getBoundingClientRect(),ratio=window.devicePixelRatio||1;
+ graph.width=Math.round(width*ratio);graph.height=Math.round(height*ratio);
+ ctx.setTransform(ratio,0,0,ratio,0,0);
+ const left=54,right=width-25,top=15,bottom=height-45;
+ const max=Math.max(10,Math.ceil(frequencies.length/(frequencies.length<100?10:frequencies.length<1000?100:1000))*(frequencies.length<100?10:frequencies.length<1000?100:1000));
+ const x=n=>left+n/max*(right-left),y=f=>bottom-f*(bottom-top);
+ function segment(x0,y0,x1,y1){ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();}
+ ctx.font="12px system-ui";ctx.fillStyle="#31545b";ctx.textBaseline="middle";
+ for(let i=0;i<=4;i++){
+  const f=i/4;ctx.textAlign="right";ctx.fillText(percent.format(f),left-7,y(f));
+  ctx.strokeStyle=f===.5?"#9b481d":"#dce8e9";ctx.setLineDash(f===.5?[6,4]:[]);segment(left,y(f),right,y(f));
+ }
+ ctx.setLineDash([]);ctx.strokeStyle="#31545b";segment(left,top,left,bottom);segment(left,bottom,right,bottom);
+ ctx.textAlign="center";for(let i=0;i<=4;i++){const n=Math.round(i*max/4);ctx.fillText(integer.format(n),x(n),bottom+13);}
+ ctx.fillText("Nombre de lancers",(left+right)/2,height-10);
+ if(frequencies.length){
+  ctx.strokeStyle="#007b70";ctx.lineWidth=2;ctx.beginPath();
+  frequencies.forEach((f,i)=>i?ctx.lineTo(x(i+1),y(f)):ctx.moveTo(x(1),y(f)));ctx.stroke();
+  ctx.fillStyle="#007b70";ctx.beginPath();ctx.arc(x(frequencies.length),y(frequencies.at(-1)),3.6,0,Math.PI*2);ctx.fill();
+ }
+}
+function refresh(){
+ $("count").textContent=integer.format(frequencies.length);
+ $("heads").textContent=integer.format(heads);
+ $("tails").textContent=integer.format(frequencies.length-heads);
+ $("frequency").textContent=frequencies.length?percent.format(frequencies.at(-1)):"—";
+ $("last").textContent=last;
+ $("auto").textContent=auto===null?"Lancer en continu":"Arrêter";
+ $("auto").setAttribute("aria-pressed",String(auto!==null));
+ $("auto").disabled=frequencies.length===limit;
+ for(const button of countButtons)button.disabled=auto!==null||frequencies.length===limit;
+ draw();
+}
+function stop(){if(auto!==null){clearInterval(auto);auto=null;}}
+function toss(count){
+ const n=Math.min(count,limit-frequencies.length);
+ for(let i=0;i<n;i++){
+  const pile=Math.random()<.5;
+  heads+=Number(pile);last=pile?"Pile":"Face";
+  frequencies.push(heads/(frequencies.length+1));
+ }
+ if(frequencies.length===limit){stop();$("status").textContent="10 000 lancers terminés. Lance une nouvelle expérience pour recommencer.";}
+ else if(auto===null)$("status").textContent=n===1?"Résultat : "+last+".":integer.format(n)+" lancers ajoutés.";
+ refresh();
+}
+for(const button of countButtons)button.onclick=()=>toss(Number(button.dataset.count));
+$("auto").onclick=()=>{
+ if(auto!==null){stop();$("status").textContent="Série arrêtée.";}
+ else{auto=setInterval(()=>toss(8),110);$("status").textContent="Série en cours.";}
+ refresh();
+};
+$("reset").onclick=()=>{stop();frequencies.length=0;heads=0;last="—";$("status").textContent="Prêt à lancer.";refresh();};
+window.addEventListener("resize",draw);
+refresh();
+</script>
+</html>
