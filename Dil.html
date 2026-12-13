@@ -135,7 +135,7 @@ td.del button{min-height:28px;padding:2px 8px;font-size:.8rem}
 <div class="grid2">
  <div class="card"><h3 style="margin-top:0">Protocole conseillé</h3>
   <ol class="proto">
-   <li><strong>Verser</strong> 50 mL de solution de chlorure de sodium (NaCl) dans le grand bécher. <strong>Mesurer</strong> le pH.</li>
+   <li><strong>Verser</strong> 50 mL de solution d’acide chlorhydrique (HCl) dans le grand bécher. <strong>Mesurer</strong> le pH.</li>
    <li><strong>Ajouter</strong> 50 mL d’eau distillée, <strong>attendre</strong> un affichage stable et <strong>noter</strong> le pH. Recommencer plusieurs fois.</li>
    <li><strong>Vider</strong> le bécher et <strong>recommencer</strong> avec l’eau distillée pure, puis la solution de soude (NaOH).</li>
   </ol>
@@ -143,7 +143,7 @@ td.del button{min-height:28px;padding:2px 8px;font-size:.8rem}
  </div>
  <div class="card"><h3 style="margin-top:0">pH en fonction du facteur de dilution</h3>
   <svg id="graph" viewBox="0 0 460 280" role="img" aria-label="Graphique du pH en fonction du facteur de dilution"></svg>
-  <div class="legend"><span><i style="--c:#906414"></i>Solution de NaCl</span><span><i style="--c:#4b9fc0"></i>Eau distillée pure</span><span><i style="--c:#3f63c9"></i>Soude (NaOH)</span><span><i style="--c:#8a8a8a"></i>Mélange</span></div>
+  <div class="legend"><span><i style="--c:#906414"></i>Solution d’acide chlorhydrique</span><span><i style="--c:#4b9fc0"></i>Eau distillée pure</span><span><i style="--c:#3f63c9"></i>Soude (NaOH)</span><span><i style="--c:#8a8a8a"></i>Mélange</span></div>
  </div>
 </div>
 
@@ -155,7 +155,7 @@ td.del button{min-height:28px;padding:2px 8px;font-size:.8rem}
 <section class="card">
  <span class="doc">Questions</span><h2>Exploiter les mesures</h2>
  <ol class="questions">
-  <li>Comment évolue le pH de la solution de NaCl quand on ajoute de l’eau distillée ?</li>
+  <li>Comment évolue le pH de la solution d’acide chlorhydrique quand on ajoute de l’eau distillée ?</li>
   <li>Comment évolue le pH de la soude quand on ajoute de l’eau distillée ?</li>
   <li>Que constate-t-on quand on ajoute de l’eau distillée pure à de l’eau distillée pure ?</li>
   <li>En diluant beaucoup la soude, peut-on obtenir une solution acide ? Justifie avec ton graphique.</li>
@@ -165,18 +165,18 @@ td.del button{min-height:28px;padding:2px 8px;font-size:.8rem}
 
 <details class="card"><summary><strong>Repères pour l’enseignant</strong></summary>
  <h3>Conclusion attendue</h3>
- <p style="font-size:.93rem">À 25 °C, la solution de NaCl et l’eau distillée pure sont modélisées à pH 7,00. L’ajout d’eau distillée ne change pas leur pH dans le modèle. Leurs mesures se superposent sur le graphique à facteur de dilution égal. Pour l’eau pure, ce facteur est un rapport de volumes utilisé comme témoin.</p>
+ <p style="font-size:.93rem">À 25 °C, la dilution de l’acide chlorhydrique fait augmenter son pH et celle de la soude le fait diminuer. Les deux valeurs se rapprochent de 7 sans le franchir. Le pH de l’eau distillée pure reste à 7,00 dans le modèle.</p>
  <h3>Modèle utilisé</h3>
- <p style="font-size:.93rem">La soude est modélisée comme une base forte, de pH initial 12,00. En la diluant, son pH diminue et se rapproche de 7 par valeurs supérieures. Avec une dilution par 10, il est d’environ 11,00.</p>
+ <p style="font-size:.93rem">L’acide chlorhydrique et la soude sont modélisés comme un acide fort et une base forte. Pour une dilution par 10, leurs pH passent respectivement de 3,00 à 4,00 et de 12,00 à 11,00.</p>
 </details>
 </main>
 
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const IDS=["nacl","eau","soude"];
+const IDS=["hcl","eau","soude"];
 const SOL={
- nacl:{nom:"Solution de chlorure de sodium (NaCl)",court:"Solution de NaCl",etq:"NaCl",le:"la solution de NaCl",du:"de solution de NaCl",de:"de solution de NaCl",ph:7,teinte:"#e1eef2",trait:"#906414"},
+ hcl:{nom:"Solution d’acide chlorhydrique (HCl)",court:"Acide (HCl)",etq:"HCl",le:"la solution d’acide chlorhydrique",du:"de solution d’acide chlorhydrique",de:"de solution d’acide chlorhydrique",ph:3,teinte:"#e1eef2",trait:"#906414"},
  eau:{nom:"Eau distillée pure",court:"Eau distillée pure",etq:"Eau",le:"l’eau distillée pure",du:"d’eau distillée pure",de:"d’eau distillée pure",ph:7,teinte:"#cfe6f0",trait:"#4b9fc0"},
  soude:{nom:"Solution de soude (NaOH)",court:"Soude (NaOH)",etq:"NaOH",le:"la solution de soude",du:"de solution de soude",de:"de solution de soude",ph:12,teinte:"#d9e8f2",trait:"#3f63c9"}
 };
@@ -185,8 +185,8 @@ const fmt=v=>v.toFixed(1).replace(".",",");
 const fmtF=f=>(Math.round(f*10)/10).toString().replace(".",",");
 let timer=null;
 const st={
- comp:{nacl:0,eau:0,soude:0,water:0},
- small:{nacl:SMALLCAP,eau:SMALLCAP,soude:SMALLCAP},
+ comp:{hcl:0,eau:0,soude:0,water:0},
+ small:{hcl:SMALLCAP,eau:SMALLCAP,soude:SMALLCAP},
  flow:0,drain:0,pendW:0,pendD:0,
  on:false,penIn:false,val:null,stable:false,calme:0,
  mesures:[]
@@ -343,8 +343,8 @@ function makePen(sc){
 
 
 /* =================== Chimie =================== */
-const vol=()=>st.comp.nacl+st.comp.eau+st.comp.soude+st.comp.water;
-const vSol=()=>st.comp.nacl+st.comp.eau+st.comp.soude;
+const vol=()=>st.comp.hcl+st.comp.eau+st.comp.soude+st.comp.water;
+const vSol=()=>st.comp.hcl+st.comp.eau+st.comp.soude;
 function phVrai(){
  const V=vol();if(V<.5)return null;
  let n=0;for(const i of IDS){const p=SOL[i].ph;n+=st.comp[i]*(Math.pow(10,-p)-Math.pow(10,p-14));}
@@ -436,7 +436,7 @@ function build(){
  el("rect",{x:772,y:222,width:33,height:9,rx:4,fill:"#b5c5bf"},sc.lBack);
  sc.label(770,500,"Stylo pH");
  // petits béchers
- sc.small={};const sx={nacl:80,eau:175,soude:270};
+ sc.small={};const sx={hcl:80,eau:175,soude:270};
  IDS.forEach(i=>{const o=makeSmall(sc.lMid,sx[i],i);sc.small[i]=o;sc.add("small:"+i,o,"Bécher "+SOL[i].du);sc.label(sx[i],500,SOL[i].court);});
  // stylo
  pen=makePen(sc);pen.capShape.remove();pen.x=HOLD.x;pen.y=HOLD.y;pen.rest={...HOLD};pen.apply();
@@ -447,7 +447,7 @@ function build(){
  sc.onPower=()=>powerToggle();
  sc.handle=handle;
  sc.onTargetClick=()=>say("Prends d’abord un petit bécher ou le stylo pH, puis touche le grand bécher.");
- sc.hint=()=>{if(vol()<1)return {x:sc.small.nacl.x,y:sc.small.nacl.y,r:50};if(!st.on)return {x:pen.x,y:pen.y-33,r:20};if(!st.penIn)return {x:pen.x,y:pen.y-20,r:60};return null;};
+ sc.hint=()=>{if(vol()<1)return {x:sc.small.hcl.x,y:sc.small.hcl.y,r:50};if(!st.on)return {x:pen.x,y:pen.y-33,r:20};if(!st.penIn)return {x:pen.x,y:pen.y-20,r:60};return null;};
 }
 const phY=p=>SCALE.bot-(SCALE.bot-SCALE.top)*p/14;
 
@@ -576,8 +576,8 @@ function display(){
 }
 
 /* =================== Tableau et graphique =================== */
-const NOMS={nacl:SOL.nacl.nom,eau:SOL.eau.nom,soude:SOL.soude.nom,melange:"Mélange"};
-const TRAIT={nacl:SOL.nacl.trait,eau:SOL.eau.trait,soude:SOL.soude.trait,melange:"#8a8a8a"};
+const NOMS={hcl:SOL.hcl.nom,eau:SOL.eau.nom,soude:SOL.soude.nom,melange:"Mélange"};
+const TRAIT={hcl:SOL.hcl.trait,eau:SOL.eau.trait,soude:SOL.soude.trait,melange:"#8a8a8a"};
 function renderMesures(){
  const tb=$("mesures");
  if(!st.mesures.length){tb.innerHTML=`<tr><td colspan="7" style="color:var(--muted)">Aucune mesure pour l’instant.</td></tr>`;}
